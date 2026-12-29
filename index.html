@@ -10,7 +10,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#DFF4EF" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="app-version" content="8.2" />
+  <meta name="app-version" content="8.3" />
   <title>Planner</title>
   <style>
     :root {
@@ -2663,6 +2663,76 @@
       color: rgba(94, 214, 184, 0.85);
     }
 
+    /* Chavinha Esta semana | Depois no Brain Dump (aceita arrastar blocos direto!) */
+    .dump-tabs-wrap {
+      padding: 7px 10px 0;
+      flex-shrink: 0;
+    }
+    .dump-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(232, 245, 240, 0.72);
+      border: 1px solid var(--border-soft);
+    }
+    .dump-tab {
+      height: 27px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.14s, color 0.14s, box-shadow 0.14s, border-color 0.14s;
+      border: 1px solid transparent;
+    }
+    .dump-tab:hover { color: var(--text-primary); }
+    .dump-tab.active {
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+    .dump-tab.drop-target-active {
+      background: var(--accent-soft) !important;
+      color: var(--accent-hover) !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+    .dt-cnt {
+      min-width: 17px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: rgba(37, 138, 110, 0.12);
+      color: var(--accent-hover);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dump-tab:not(.active) .dt-cnt {
+      background: rgba(100, 127, 118, 0.12);
+      color: var(--text-muted);
+    }
+    body.dark-mode .dump-tabs {
+      background: rgba(8, 22, 24, 0.62);
+      border-color: rgba(145, 224, 208, 0.12);
+    }
+    body.dark-mode .dump-tab.active {
+      background: rgba(54, 194, 160, 0.22);
+      color: #E9F6F3;
+    }
+    body.dark-mode .dt-cnt {
+      background: rgba(54, 194, 160, 0.22);
+      color: #6CE0C3;
+    }
+
   </style>
 </head>
 <body>
@@ -2707,7 +2777,7 @@
             <span>Calendário</span>
           </button>
           <button class="seg-btn" data-view="projects">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 3.5 20.5 12 12 20.5 3.5 12"/><circle cx="12" cy="12" r="2.2"/></svg>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 3.5 20.5 8 12 12.5 3.5 8 12 3.5"/><polyline points="3.5 12.5 12 17 20.5 12.5"/><polyline points="3.5 17 12 21.5 20.5 17"/></svg>
             <span>Projetos</span>
           </button>
         </div>
@@ -2844,10 +2914,23 @@
       <aside class="left-pane" id="leftPane">
         <div class="pane-head">
           <div class="pane-title">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><line x1="9" y1="19" x2="15" y2="19"/><line x1="12" y1="16" x2="12" y2="19"/></svg>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6.8 18.5h10.8a4.2 4.2 0 0 0 .8-8.32A5.8 5.8 0 0 0 7.2 8.6a3.8 3.8 0 0 0-.4 9.9z"/></svg>
             <span>Brain Dump</span>
           </div>
           <span class="time-pill" id="dumpTotalTime">0:00</span>
+        </div>
+
+        <div class="dump-tabs-wrap">
+          <div class="dump-tabs" role="tablist" aria-label="Organização do Brain Dump">
+            <button type="button" class="dump-tab active" data-dumptab="week" title="Tarefas para encaixar nesta semana (arraste blocos aqui)">
+              <span>Esta semana</span>
+              <span class="dt-cnt" id="dumpWeekCnt">0</span>
+            </button>
+            <button type="button" class="dump-tab" data-dumptab="later" title="Estacionamento para depois (arraste blocos aqui)">
+              <span>Depois</span>
+              <span class="dt-cnt" id="dumpLaterCnt">0</span>
+            </button>
+          </div>
         </div>
 
         <form class="dump-add" id="dumpForm">
@@ -2913,7 +2996,7 @@
             <div class="subnav-bar">
               <div class="segmented">
                 <button class="seg-btn active" data-sub="projects">
-                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4.2l1.8 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 3.5 20.5 8 12 12.5 3.5 8 12 3.5"/><polyline points="3.5 12.5 12 17 20.5 12.5"/><polyline points="3.5 17 12 21.5 20.5 17"/></svg>
                   <span>Projetos & Ideias</span>
                 </button>
                 <button class="seg-btn" data-sub="therapy">
@@ -2997,11 +3080,11 @@
           <span>Dia</span>
         </button>
         <button class="mob-tab" data-mob="dump">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><line x1="9" y1="19" x2="15" y2="19"/></svg>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M6.8 18.5h10.8a4.2 4.2 0 0 0 .8-8.32A5.8 5.8 0 0 0 7.2 8.6a3.8 3.8 0 0 0-.4 9.9z"/></svg>
           <span>Dump</span>
         </button>
         <button class="mob-tab" data-mob="projects">
-          <svg class="ico" viewBox="0 0 24 24"><polygon points="12 3.5 20.5 12 12 20.5 3.5 12"/></svg>
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="12 3.5 20.5 8 12 12.5 3.5 8 12 3.5"/><polyline points="3.5 12.5 12 17 20.5 12.5"/><polyline points="3.5 17 12 21.5 20.5 17"/></svg>
           <span>Projetos</span>
         </button>
       </div>
@@ -3109,7 +3192,8 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-danger-soft" id="btnDeleteTask">Excluir</button>
           <button type="button" class="btn btn-outline" id="btnDuplicateTask" title="Criar uma cópia deste bloco">Duplicar</button>
-          <button type="button" class="btn btn-outline" id="btnToDump">Dump</button>
+          <button type="button" class="btn btn-outline" id="btnToDump" title="Enviar para Brain Dump (Esta semana)">Semana</button>
+          <button type="button" class="btn btn-outline" id="btnToLater" title="Guardar em Depois">Depois</button>
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn btn-outline" id="btnCancelTask">Cancelar</button>
@@ -3237,7 +3321,7 @@
         <div class="sync-card">
           <div class="sync-card-row">
             <span style="font-size:12px;font-weight:700;color:var(--text-primary);">Versão do App (HTML)</span>
-            <span class="sync-badge ok" id="appVerBadge">v8.2 · Em dia</span>
+            <span class="sync-badge ok" id="appVerBadge">v8.3 · Em dia</span>
           </div>
           <div style="font-size:11px;color:var(--text-muted);line-height:1.4;" id="appVerHint">
             Verifica se há um novo index.html publicado no GitHub Pages e recarrega sem perder seus dados.
@@ -3311,7 +3395,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '8.2';
+      const APP_VERSION = '8.3';
       const STORAGE_KEY = 'planner_v6';
       const SYNC_URL_KEY = 'planner_sync_url';
       const START_HOUR = 5;
@@ -3711,17 +3795,17 @@
 
       function defaultDumpTasks() {
         const arr = [
-          { title: 'Aula de Tecido (Wellhub)', cat: 'treino', dur: 60, essential: false, projectId: 'proj_tecido', notes: 'Trocar por 1 dia de academia quando abrir vaga.' },
-          { title: 'Live Twitch #1', cat: 'criativo', dur: 120, essential: false, projectId: 'proj_lives', notes: '' },
-          { title: 'Live Twitch #2', cat: 'criativo', dur: 120, essential: false, projectId: 'proj_lives', notes: '' },
-          { title: 'Roteiro piloto Esverdeando', cat: 'criativo', dur: 60, essential: false, projectId: 'proj_podcast', notes: '' },
-          { title: 'Pintar parede da sala', cat: 'casa', dur: 120, essential: false, projectId: 'proj_pintura', notes: '' },
-          { title: 'Caixinha do gato (1/2)', cat: 'casa', dur: 30, essential: true, projectId: null, notes: '' },
-          { title: 'Caixinha do gato (2/2)', cat: 'casa', dur: 30, essential: true, projectId: null, notes: '' },
-          { title: 'Aspirar apartamento', cat: 'casa', dur: 30, essential: false, projectId: null, notes: '' },
-          { title: 'Treino base handstand', cat: 'treino', dur: 30, essential: false, projectId: 'proj_handstand', notes: '' },
-          { title: 'Leitura', cat: 'pessoal', dur: 30, essential: false, projectId: null, notes: '' },
-          { title: 'Preparar pauta terapia', cat: 'essencial', dur: 30, essential: false, projectId: null, notes: '' }
+          { title: 'Caixinha do gato (1/2)', cat: 'casa', dur: 30, essential: true, projectId: null, later: false, notes: '' },
+          { title: 'Caixinha do gato (2/2)', cat: 'casa', dur: 30, essential: true, projectId: null, later: false, notes: '' },
+          { title: 'Aspirar apartamento', cat: 'casa', dur: 30, essential: false, projectId: null, later: false, notes: '' },
+          { title: 'Leitura', cat: 'pessoal', dur: 30, essential: false, projectId: null, later: false, notes: '' },
+          { title: 'Preparar pauta terapia', cat: 'essencial', dur: 30, essential: false, projectId: null, later: false, notes: '' },
+          { title: 'Aula de Tecido (Wellhub)', cat: 'treino', dur: 60, essential: false, projectId: 'proj_tecido', later: true, notes: 'Trocar por 1 dia de academia quando abrir vaga.' },
+          { title: 'Live Twitch #1', cat: 'criativo', dur: 120, essential: false, projectId: 'proj_lives', later: true, notes: '' },
+          { title: 'Live Twitch #2', cat: 'criativo', dur: 120, essential: false, projectId: 'proj_lives', later: true, notes: '' },
+          { title: 'Roteiro piloto Esverdeando', cat: 'criativo', dur: 60, essential: false, projectId: 'proj_podcast', later: true, notes: '' },
+          { title: 'Pintar parede da sala', cat: 'casa', dur: 120, essential: false, projectId: 'proj_pintura', later: true, notes: '' },
+          { title: 'Treino base handstand', cat: 'treino', dur: 30, essential: false, projectId: 'proj_handstand', later: true, notes: '' }
         ];
         return arr.map((x, idx) => ({
           id: uid(), ...x, date: null, start: null, done: false, order: idx * 10, subtasks: []
@@ -3773,6 +3857,7 @@
       let focusDayIso = todayIso;
       let calMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
       let dumpFilter = 'all';
+      let dumpTab = 'week'; // 'week' | 'later'
       let editingTarget = null; // { isBase: boolean, id: string|null }
       let editingProjId = null;
       let projPickerCtrl = null;
@@ -4374,8 +4459,16 @@
           return;
         }
 
-        // 2. Sobre o balãozinho "Sem horário" (Timebox ou Calendário) — tira o horário e mantém naquele dia!
+        // 2. Sobre as abas "Esta semana" ou "Depois" do Brain Dump
         if (isBaseItem) return;
+        const dumpTabEl = elUnder.closest('.dump-tab');
+        if (dumpTabEl) {
+          dumpTabEl.classList.add('drop-target-active');
+          activeDrag.target = { type: 'dump-tab', tab: dumpTabEl.dataset.dumptab };
+          return;
+        }
+
+        // 2b. Sobre o balãozinho "Sem horário" (Timebox ou Calendário) — tira o horário e mantém naquele dia!
         const unschedBox = elUnder.closest('.tb-unsched-bubble, .allday-cell');
         if (unschedBox) {
           unschedBox.classList.add('drop-target-active');
@@ -4446,9 +4539,20 @@
           return;
         }
 
-        if (drag.target.type === 'unsched') {
+        if (drag.target.type === 'dump-tab') {
+          const toLater = drag.target.tab === 'later';
+          item.date = null;
+          item.start = null;
+          item.later = toLater;
+          const minOrd = state.tasks.filter(t => !t.date && !!t.later === toLater).reduce((m, x) => Math.min(m, x.order || 0), 0);
+          item.order = minOrd - 10;
+          saveState();
+          renderAll();
+          showToast(toLater ? 'Movido para "Depois"' : 'Movido para "Esta semana"', true);
+        } else if (drag.target.type === 'unsched') {
           item.date = drag.target.date;
           item.start = null;
+          item.later = false;
           saveState();
           renderAll();
           const dObj = fromISO(item.date);
@@ -4456,6 +4560,7 @@
         } else if (drag.target.type === 'timeline') {
           item.date = drag.target.date;
           item.start = drag.target.start;
+          item.later = false;
           item.order = item.start;
           saveState();
           renderAll();
@@ -4463,6 +4568,7 @@
         } else if (drag.target.type === 'dump') {
           item.date = null;
           item.start = null;
+          item.later = (dumpTab === 'later');
           const ids = drag.target.orderedIds.slice();
           ids.splice(drag.target.index, 0, item.id);
           ids.forEach((id, i) => { const x = state.tasks.find(k => k.id === id); if (x) x.order = i * 10; });
@@ -4471,6 +4577,7 @@
         } else if (drag.target.type === 'day-list') {
           const movedToNewDay = item.date !== drag.target.date;
           item.date = drag.target.date;
+          item.later = false;
           if (movedToNewDay && drag.sourceType === 'dump') item.start = null;
           const ids = drag.target.orderedIds.slice();
           ids.splice(drag.target.index, 0, item.id);
@@ -4688,15 +4795,24 @@
       }
 
       function renderBrainDump() {
-        const allDump = state.tasks.filter(t => !t.date).sort((a, b) => (a.order || 0) - (b.order || 0));
-        const totalMin = allDump.filter(t => !t.done).reduce((a, b) => a + (b.dur || 30), 0);
+        const weekItems = state.tasks.filter(t => !t.date && !t.later).sort((a, b) => (a.order || 0) - (b.order || 0));
+        const laterItems = state.tasks.filter(t => !t.date && !!t.later).sort((a, b) => (a.order || 0) - (b.order || 0));
+
+        const wCnt = document.getElementById('dumpWeekCnt');
+        const lCnt = document.getElementById('dumpLaterCnt');
+        if (wCnt) wCnt.textContent = String(weekItems.filter(t => !t.done).length);
+        if (lCnt) lCnt.textContent = String(laterItems.filter(t => !t.done).length);
+
+        document.querySelectorAll('.dump-tab').forEach(b => b.classList.toggle('active', b.dataset.dumptab === dumpTab));
+        const activePool = dumpTab === 'later' ? laterItems : weekItems;
+        const totalMin = activePool.filter(t => !t.done).reduce((a, b) => a + (b.dur || 30), 0);
         document.getElementById('dumpTotalTime').textContent = formatDurClock(totalMin);
 
         const list = document.getElementById('dumpList');
-        const filtered = allDump.filter(t => dumpFilter === 'all' || t.cat === dumpFilter);
+        const filtered = activePool.filter(t => dumpFilter === 'all' || t.cat === dumpFilter);
         list.innerHTML = '';
         if (!filtered.length) {
-          list.innerHTML = `<div class="dtc-empty">Nenhuma tarefa aqui.</div>`;
+          list.innerHTML = `<div class="dtc-empty">${dumpTab === 'later' ? 'Nada guardado para depois.' : 'Semana livre — arraste do "Depois" ou adicione acima.'}</div>`;
           return;
         }
         filtered.forEach(t => list.appendChild(buildTaskCard(t, 'dump')));
@@ -5329,7 +5445,7 @@
             </div>
             <div class="proj-tasks-list"></div>
             <form class="proj-add-form">
-              <input type="text" class="text-input" style="height:29px;font-size:12px;" placeholder="+ Tarefa vinculada (vai ao Brain Dump)" />
+              <input type="text" class="text-input" style="height:29px;font-size:12px;" placeholder="+ Tarefa vinculada (vai para Depois)" />
               <button type="submit" class="btn btn-soft" style="height:29px;padding:0 9px;">+</button>
             </form>
           `;
@@ -5360,7 +5476,7 @@
           } else {
             linked.forEach(t => {
               const where = !t.date
-                ? 'Brain Dump'
+                ? (t.later ? 'Depois' : 'Esta semana')
                 : `${DOW_SHORT[fromISO(t.date).getDay()]} ${fromISO(t.date).getDate()}` + (t.start !== null ? ` · ${formatHHMM(t.start)}` : '');
               const row = document.createElement('div');
               row.className = `proj-task-row${t.done ? ' done' : ''}`;
@@ -5381,15 +5497,16 @@
             e.preventDefault();
             const inp = form.querySelector('input');
             if (!inp.value.trim()) return;
+            pushUndo('nova tarefa de projeto');
             state.tasks.unshift({
               id: uid(), title: inp.value.trim(), cat: proj.cat, dur: 60,
-              date: null, start: null, done: false, essential: false,
+              date: null, start: null, later: true, done: false, essential: false,
               projectId: proj.id, subtasks: [], notes: '', order: -Date.now()
             });
             inp.value = '';
             saveState();
             renderAll();
-            showToast('Adicionada ao Brain Dump');
+            showToast('Adicionada em "Depois"');
           });
 
           grid.appendChild(card);
@@ -5806,6 +5923,7 @@
         document.getElementById('btnDeleteTask').style.display = 'none';
         document.getElementById('btnDuplicateTask').style.display = 'none';
         document.getElementById('btnToDump').style.display = 'none';
+        document.getElementById('btnToLater').style.display = 'none';
         syncAllModalCustomSelects();
         document.getElementById('taskModal').classList.add('open');
         setTimeout(() => document.getElementById('mTitle').focus(), 40);
@@ -5842,7 +5960,8 @@
         document.getElementById('subtasksToggleLabel').textContent = hasSubs ? `Subtarefas (${tempSubtasks.length})` : 'Subtarefas';
         document.getElementById('btnDeleteTask').style.display = 'inline-flex';
         document.getElementById('btnDuplicateTask').style.display = 'inline-flex';
-        document.getElementById('btnToDump').style.display = (!isBase && item.date && !isFoundation(item)) ? 'inline-flex' : 'none';
+        document.getElementById('btnToDump').style.display = (!isBase && !isFoundation(item) && (item.date || item.later)) ? 'inline-flex' : 'none';
+        document.getElementById('btnToLater').style.display = (!isBase && !isFoundation(item) && !item.later) ? 'inline-flex' : 'none';
         syncAllModalCustomSelects();
         document.getElementById('taskModal').classList.add('open');
       }
@@ -6130,11 +6249,12 @@
         const projId = document.getElementById('dumpProj').value || null;
         const proj = getProject(projId);
         const catId = proj ? proj.cat : document.getElementById('dumpCat').value;
-        const minOrd = state.tasks.filter(t => !t.date).reduce((m, x) => Math.min(m, x.order || 0), 0);
+        const isLater = dumpTab === 'later';
+        const minOrd = state.tasks.filter(t => !t.date && !!t.later === isLater).reduce((m, x) => Math.min(m, x.order || 0), 0);
         state.tasks.unshift({
           id: uid(), title: dumpInputEl.value.trim(), cat: catId,
           dur: Number(document.getElementById('dumpDur').value),
-          date: null, start: null, done: false,
+          date: null, start: null, later: isLater, done: false,
           essential: !!getCategory(catId).isEssentialDefault,
           projectId: projId, subtasks: [], notes: '', order: minOrd - 10
         });
@@ -6274,6 +6394,7 @@
             projectId: document.getElementById('mProj').value || null,
             date: dateVal,
             start: startNum,
+            later: dateVal ? false : (editingTarget.id ? !!(state.tasks.find(x => x.id === editingTarget.id) || {}).later : (dumpTab === 'later')),
             dur: Number(document.getElementById('mDur').value),
             essential: document.getElementById('mEssential').checked,
             subtasks: tempSubtasks,
@@ -6335,17 +6456,39 @@
         showToast('Bloco excluído', true);
       });
 
+      document.querySelectorAll('.dump-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          dumpTab = btn.dataset.dumptab;
+          renderBrainDump();
+        });
+      });
+
       document.getElementById('btnToDump').addEventListener('click', () => {
         if (!editingTarget || editingTarget.isBase) return;
         const t = state.tasks.find(x => x.id === editingTarget.id);
         if (!t) return;
-        pushUndo('devolver ao Brain Dump');
+        pushUndo('mover para Esta semana');
         t.date = null;
         t.start = null;
+        t.later = false;
         saveState();
         closeTaskModal();
         renderAll();
-        showToast('Movido para o Brain Dump', true);
+        showToast('Movido para "Esta semana"', true);
+      });
+
+      document.getElementById('btnToLater').addEventListener('click', () => {
+        if (!editingTarget || editingTarget.isBase) return;
+        const t = state.tasks.find(x => x.id === editingTarget.id);
+        if (!t) return;
+        pushUndo('guardar em Depois');
+        t.date = null;
+        t.start = null;
+        t.later = true;
+        saveState();
+        closeTaskModal();
+        renderAll();
+        showToast('Guardado em "Depois"', true);
       });
 
       // Botões limpos de Dump, Sem hora e Subtarefas expansíveis no modal
