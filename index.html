@@ -7,10 +7,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Planner" />
-  <meta name="theme-color" content="#F3FAF6" />
+  <meta name="theme-color" id="metaThemeColor" content="#DFF4EF" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="app-version" content="7.1" />
+  <meta name="app-version" content="8.0" />
   <title>Planner</title>
   <style>
     :root {
@@ -2015,6 +2015,401 @@
       .cal-inner { min-width: 820px; }
       .toast { bottom: calc(var(--mob-nav-h) + 14px + env(safe-area-inset-bottom)); }
     }
+
+    /* ========================================
+       ESTÉTICA ELLIE GLASS + FUNDO OCEANO TURQUESA + MODO NOITE (v8.0)
+       ======================================== */
+    body.ocean-bg {
+      background-color: #2C8F85;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.18), transparent 52%),
+        url('bg-day.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    body.ocean-bg .app-shell {
+      background: transparent;
+      padding: calc(env(safe-area-inset-top) + 8px) 10px 10px;
+      gap: 8px;
+    }
+
+    body.ocean-bg .topbar {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15, 62, 56, 0.10);
+    }
+
+    body.ocean-bg .base-editor-bar {
+      border-radius: 14px;
+      background: rgba(226, 246, 239, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(174, 220, 201, 0.8);
+    }
+
+    body.ocean-bg .workspace {
+      gap: 8px;
+      background: transparent;
+    }
+
+    body.ocean-bg .left-pane,
+    body.ocean-bg .center-pane,
+    body.ocean-bg .right-pane {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 62, 56, 0.10);
+    }
+
+    body.ocean-bg .left-pane.collapsed,
+    body.ocean-bg .right-pane.collapsed {
+      border: none;
+      box-shadow: none;
+      margin: 0;
+    }
+
+    /* Superfícies internas mais translúcidas e redondinhas estilo Ellie */
+    body.ocean-bg .tasks-board-scroll,
+    body.ocean-bg .cal-scroll,
+    body.ocean-bg .timeline-grid,
+    body.ocean-bg .dump-add,
+    body.ocean-bg .timebox-daybar,
+    body.ocean-bg .mini-cal-wrap,
+    body.ocean-bg .subnav-bar {
+      background: transparent;
+    }
+
+    body.ocean-bg .cal-sticky-top {
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    body.ocean-bg .cal-corner,
+    body.ocean-bg .hours-gutter {
+      background: rgba(255, 255, 255, 0.56);
+    }
+    body.ocean-bg .day-tasks-col.is-today {
+      background: rgba(223, 245, 238, 0.36);
+    }
+    body.ocean-bg .cal-day-head.is-today {
+      background: rgba(223, 245, 238, 0.48);
+    }
+    body.ocean-bg .cal-bottom-tray {
+      background: rgba(246, 253, 250, 0.80);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    body.ocean-bg .allday-gutter {
+      background: rgba(246, 253, 250, 0.86);
+    }
+    body.ocean-bg .tb-unsched-wrap {
+      background: transparent;
+    }
+    body.ocean-bg .tb-unsched-bubble {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 16px;
+    }
+
+    /* Bordas e pop-ups mais arredondados e translúcidos (estilo Ellie) */
+    .modal-backdrop {
+      background: rgba(10, 34, 32, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .modal {
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 24px 60px rgba(10, 42, 38, 0.24);
+    }
+    .modal-foot, .modal-tabs {
+      background: rgba(244, 251, 248, 0.65);
+    }
+    .dropdown {
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 18px 44px rgba(10, 42, 38, 0.20);
+      padding: 7px;
+    }
+    .dd-item { border-radius: 10px; }
+    .task-card { border-radius: 13px; }
+    .time-block { border-radius: 10px; }
+    .dtc-capsule, .dump-capsule { border-radius: 12px; }
+    .text-input, .btn { border-radius: 10px; }
+    .proj-card, .therapy-panel {
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+    .segmented { border-radius: 12px; background: rgba(235, 247, 242, 0.72); }
+    .seg-btn { border-radius: 9px; }
+    .week-nav { border-radius: 12px; background: rgba(244, 251, 248, 0.70); }
+
+    /* ========================================
+       MODO NOITE (DARK OCEAN TURQUOISE GLASS)
+       ======================================== */
+    body.dark-mode {
+      --bg-app: #0A1B1C;
+      --bg-panel: #102426;
+      --bg-subtle: rgba(20, 44, 46, 0.62);
+      --bg-hover: rgba(60, 196, 162, 0.14);
+
+      --border: rgba(145, 224, 208, 0.15);
+      --border-soft: rgba(145, 224, 208, 0.09);
+      --border-dash: rgba(145, 224, 208, 0.10);
+      --border-qtr: rgba(145, 224, 208, 0.055);
+      --border-strong: rgba(145, 224, 208, 0.28);
+
+      --text-primary: #E9F6F3;
+      --text-body: #D0E6E1;
+      --text-muted: #8EB2AA;
+      --text-faint: #648780;
+
+      --accent: #36C2A0;
+      --accent-hover: #4CD4B3;
+      --accent-soft: rgba(54, 194, 160, 0.18);
+      --accent-ring: rgba(54, 194, 160, 0.28);
+
+      --danger: #F07373;
+      --danger-soft: rgba(240, 115, 115, 0.16);
+
+      --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.32);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.55);
+
+      color-scheme: dark;
+    }
+
+    body.dark-mode.ocean-bg {
+      background-color: #07191A;
+      background-image:
+        radial-gradient(circle at 22% 14%, rgba(54, 194, 160, 0.14), transparent 55%),
+        url('bg-night.jpg');
+    }
+
+    body.dark-mode .topbar {
+      background: rgba(12, 28, 30, 0.72);
+      border-color: rgba(145, 224, 208, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    body.dark-mode.ocean-bg .left-pane,
+    body.dark-mode.ocean-bg .center-pane,
+    body.dark-mode.ocean-bg .right-pane {
+      background: rgba(12, 28, 30, 0.68);
+      border-color: rgba(145, 224, 208, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    }
+
+    body.dark-mode .segmented {
+      background: rgba(8, 20, 22, 0.62);
+      border-color: rgba(145, 224, 208, 0.12);
+    }
+    body.dark-mode .seg-btn.active {
+      background: rgba(54, 194, 160, 0.22);
+      color: #E9F6F3;
+    }
+
+    body.dark-mode .week-nav {
+      background: rgba(8, 20, 22, 0.55);
+      border-color: rgba(145, 224, 208, 0.12);
+    }
+
+    body.dark-mode .base-editor-bar {
+      background: rgba(20, 60, 54, 0.86);
+      border-color: rgba(54, 194, 160, 0.35);
+      color: #E9F6F3;
+    }
+
+    body.dark-mode .cal-sticky-top {
+      background: rgba(12, 28, 30, 0.78);
+    }
+    body.dark-mode .cal-corner,
+    body.dark-mode .hours-gutter {
+      background: rgba(10, 24, 26, 0.74);
+    }
+    body.dark-mode .day-tasks-col.is-today {
+      background: rgba(54, 194, 160, 0.08);
+    }
+    body.dark-mode .cal-day-head.is-today {
+      background: rgba(54, 194, 160, 0.14);
+    }
+    body.dark-mode .cal-bottom-tray {
+      background: rgba(10, 25, 27, 0.84);
+      border-top-color: rgba(145, 224, 208, 0.14);
+    }
+    body.dark-mode .allday-gutter {
+      background: rgba(10, 25, 27, 0.92);
+    }
+    body.dark-mode .tb-unsched-bubble {
+      background: rgba(14, 34, 36, 0.84);
+      border-color: rgba(145, 224, 208, 0.18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    }
+
+    body.dark-mode .modal-backdrop {
+      background: rgba(3, 12, 13, 0.56);
+    }
+    body.dark-mode .modal {
+      background: rgba(16, 34, 36, 0.88);
+      border-color: rgba(145, 224, 208, 0.18);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
+    }
+    body.dark-mode .modal-foot,
+    body.dark-mode .modal-tabs {
+      background: rgba(10, 24, 26, 0.72);
+    }
+    body.dark-mode .dropdown {
+      background: rgba(16, 34, 36, 0.92);
+      border-color: rgba(145, 224, 208, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    body.dark-mode .proj-card,
+    body.dark-mode .therapy-panel {
+      background: rgba(14, 32, 34, 0.76);
+      border-color: rgba(145, 224, 208, 0.15);
+    }
+
+    body.dark-mode .text-input,
+    body.dark-mode .select-xs,
+    body.dark-mode .dtc-capsule,
+    body.dark-mode .dump-capsule,
+    body.dark-mode .tb-unsched-add,
+    body.dark-mode .therapy-textarea,
+    body.dark-mode .hsv-picker,
+    body.dark-mode .hsv-hex-input {
+      background: rgba(8, 22, 24, 0.68);
+      border-color: rgba(145, 224, 208, 0.16);
+      color: #E9F6F3;
+    }
+
+    body.dark-mode .btn-outline,
+    body.dark-mode .q-chip,
+    body.dark-mode .preset-pill,
+    body.dark-mode .ico-opt,
+    body.dark-mode .f-chip {
+      background: rgba(18, 40, 42, 0.72);
+      border-color: rgba(145, 224, 208, 0.16);
+      color: #D0E6E1;
+    }
+    body.dark-mode .btn-soft,
+    body.dark-mode .f-chip.active,
+    body.dark-mode .ico-opt.active {
+      background: rgba(54, 194, 160, 0.22);
+      border-color: rgba(54, 194, 160, 0.55);
+      color: #E9F6F3;
+    }
+    body.dark-mode .btn-primary {
+      background: #2CA98B;
+      color: #FFFFFF;
+    }
+    body.dark-mode .btn-primary:hover { background: #36C2A0; }
+
+    body.dark-mode .sync-pill {
+      background: rgba(14, 34, 36, 0.72);
+      border-color: rgba(145, 224, 208, 0.16);
+      color: #A5C4BD;
+    }
+    body.dark-mode .sync-pill.ok {
+      background: rgba(54, 194, 160, 0.18);
+      border-color: rgba(54, 194, 160, 0.36);
+      color: #6CE0C3;
+    }
+    body.dark-mode .sync-pill.syncing,
+    body.dark-mode .sync-pill.alert {
+      background: rgba(235, 175, 65, 0.18);
+      border-color: rgba(235, 175, 65, 0.38);
+      color: #F6CB77;
+    }
+    body.dark-mode .sync-pill.err {
+      background: rgba(240, 115, 115, 0.18);
+      border-color: rgba(240, 115, 115, 0.38);
+      color: #F69A9A;
+    }
+
+    body.dark-mode .overdue-pill {
+      background: rgba(235, 175, 65, 0.18);
+      border-color: rgba(235, 175, 65, 0.36);
+      color: #F6CB77;
+    }
+    body.dark-mode .time-pill {
+      background: rgba(8, 22, 24, 0.62);
+      border-color: rgba(145, 224, 208, 0.14);
+      color: #9BBDB6;
+    }
+    body.dark-mode .time-pill.over-cap {
+      background: rgba(240, 115, 115, 0.20);
+      border-color: rgba(240, 115, 115, 0.42);
+      color: #F8A1A1;
+    }
+
+    body.dark-mode .chk {
+      background: rgba(10, 24, 26, 0.55);
+    }
+    body.dark-mode .tc-dur,
+    body.dark-mode .tc-proj-pill,
+    body.dark-mode .proj-task-where,
+    body.dark-mode .overdue-act {
+      background: rgba(8, 22, 24, 0.48);
+      color: inherit;
+    }
+    body.dark-mode .time-block.is-foundation {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 7px,
+        rgba(255, 255, 255, 0.05) 7px,
+        rgba(255, 255, 255, 0.05) 14px
+      );
+    }
+    body.dark-mode .mc-day.other { color: #3D5B57; }
+    body.dark-mode .mobile-nav {
+      background: rgba(12, 28, 30, 0.86);
+      border-top-color: rgba(145, 224, 208, 0.14);
+    }
+    body.dark-mode .toast {
+      background: rgba(18, 44, 46, 0.94);
+      border: 1px solid rgba(145, 224, 208, 0.22);
+    }
+
+    @media (max-width: 820px) {
+      body.ocean-bg .app-shell { padding: env(safe-area-inset-top) 0 0; gap: 0; }
+      body.ocean-bg .topbar { border-radius: 0; border-left: none; border-right: none; border-top: none; }
+      body.ocean-bg .left-pane,
+      body.ocean-bg .center-pane,
+      body.ocean-bg .right-pane {
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      body.ocean-bg .mobile-nav {
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      body.dark-mode.ocean-bg .mobile-nav {
+        background: rgba(12, 28, 30, 0.86);
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2069,6 +2464,10 @@
         <button class="undo-btn" id="btnUndo" title="Desfazer (Ctrl/Cmd + Z)" disabled>
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
           <span class="undo-count" id="undoCount">0</span>
+        </button>
+
+        <button class="icon-btn" id="btnThemeToggle" title="Alternar Modo Noite / Dia">
+          <span id="themeIconSlot" style="display:inline-flex;align-items:center;"></span>
         </button>
 
         <button class="sync-pill" id="btnOpenSync" title="Sincronização e atualização do app">
@@ -2126,6 +2525,13 @@
                 Semana Mínima
               </span>
               <span class="dd-badge" id="tagMinimal">OFF</span>
+            </button>
+            <button class="dd-item" id="menuDarkMode">
+              <span class="dd-left">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>
+                Modo Noite
+              </span>
+              <span class="dd-badge" id="tagDarkMode">OFF</span>
             </button>
             <button class="dd-item" id="menuOverdue">
               <span class="dd-left">
@@ -2585,7 +2991,7 @@
         <div class="sync-card">
           <div class="sync-card-row">
             <span style="font-size:12px;font-weight:700;color:var(--text-primary);">Versão do App (HTML)</span>
-            <span class="sync-badge ok" id="appVerBadge">v7.1 · Em dia</span>
+            <span class="sync-badge ok" id="appVerBadge">v8.0 · Em dia</span>
           </div>
           <div style="font-size:11px;color:var(--text-muted);line-height:1.4;" id="appVerHint">
             Verifica se há um novo index.html publicado no GitHub Pages e recarrega sem perder seus dados.
@@ -2659,7 +3065,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '7.1';
+      const APP_VERSION = '8.0';
       const STORAGE_KEY = 'planner_v6';
       const SYNC_URL_KEY = 'planner_sync_url';
       const START_HOUR = 5;
@@ -2794,13 +3200,32 @@
 
       function deriveThemeColors(hex) {
         const base = hexToRgb(hex);
+        const isDark = !!(typeof state !== 'undefined' && state && state.settings && state.settings.darkMode);
+        if (isDark) {
+          const darkBase = { r: 14, g: 34, b: 36 };
+          const lightInk = { r: 236, g: 248, b: 245 };
+          const bgMix = mixRgb(base, darkBase, 0.72);
+          const bdMix = mixRgb(base, darkBase, 0.38);
+          const txMix = mixRgb(base, lightInk, 0.76);
+          return {
+            bg: `rgba(${bgMix.r}, ${bgMix.g}, ${bgMix.b}, 0.84)`,
+            bd: `rgba(${bdMix.r}, ${bdMix.g}, ${bdMix.b}, 0.72)`,
+            tx: rgbCss(txMix),
+            dot: hex
+          };
+        }
         const white = { r: 255, g: 255, b: 255 };
         const ink = { r: 20, g: 38, b: 33 };
         const lum = (0.299 * base.r + 0.587 * base.g + 0.114 * base.b) / 255;
-        const bg = mixRgb(base, white, 0.86);
-        const bd = mixRgb(base, white, 0.56);
+        const bg = mixRgb(base, white, 0.84);
+        const bd = mixRgb(base, white, 0.52);
         const tx = mixRgb(base, ink, lum > 0.65 ? 0.58 : 0.34);
-        return { bg: rgbCss(bg), bd: rgbCss(bd), tx: rgbCss(tx), dot: hex };
+        return {
+          bg: `rgba(${bg.r}, ${bg.g}, ${bg.b}, 0.90)`,
+          bd: rgbCss(bd),
+          tx: rgbCss(tx),
+          dot: hex
+        };
       }
 
       function applyColorVars(el, hex) {
@@ -3108,6 +3533,8 @@
               guardWorkTime: '18:45',
               guardSleepOn: true,
               guardSleepTime: '22:30',
+              darkMode: false,
+              showOceanBg: true,
               leftOpen: true,
               rightOpen: true,
               syncUrl: localStorage.getItem(SYNC_URL_KEY) || ''
@@ -3136,6 +3563,8 @@
             guardWorkTime: '18:45',
             guardSleepOn: true,
             guardSleepTime: '22:30',
+            darkMode: false,
+            showOceanBg: true,
             leftOpen: true,
             rightOpen: true,
             syncUrl: localStorage.getItem(SYNC_URL_KEY) || ''
@@ -3780,7 +4209,33 @@
       /* ========================================
          RENDERIZAÇÃO PRINCIPAL
          ======================================== */
+      const ICO_MOON = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>`;
+      const ICO_SUN  = `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2.8" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.2"/><line x1="4.8" y1="4.8" x2="6.4" y2="6.4"/><line x1="17.6" y1="17.6" x2="19.2" y2="19.2"/><line x1="2.8" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.2" y2="12"/><line x1="4.8" y1="19.2" x2="6.4" y2="17.6"/><line x1="17.6" y1="6.4" x2="19.2" y2="4.8"/></svg>`;
+
+      function applyThemeVisuals() {
+        const isDark = !!state.settings.darkMode;
+        const showOcean = state.settings.showOceanBg !== false;
+        document.body.classList.toggle('dark-mode', isDark);
+        document.body.classList.toggle('ocean-bg', showOcean);
+        const metaTc = document.getElementById('metaThemeColor');
+        if (metaTc) metaTc.setAttribute('content', isDark ? '#0B2022' : (showOcean ? '#5DBDB2' : '#F3FAF6'));
+        const slot = document.getElementById('themeIconSlot');
+        if (slot) slot.innerHTML = isDark ? ICO_SUN : ICO_MOON;
+        const tag = document.getElementById('tagDarkMode');
+        if (tag) {
+          tag.textContent = isDark ? 'ON' : 'OFF';
+          tag.classList.toggle('on', isDark);
+        }
+      }
+
+      function toggleDarkMode() {
+        state.settings.darkMode = !state.settings.darkMode;
+        saveState();
+        renderAll();
+      }
+
       function renderAll() {
+        applyThemeVisuals();
         document.documentElement.style.setProperty('--hour-h', getHourPx() + 'px');
         document.body.classList.toggle('minimal-mode', !!state.settings.minimalMode);
         document.body.classList.toggle('editing-base', isEditingBase);
@@ -4824,12 +5279,21 @@
                 </select>
               </div>
             </div>
-            <div class="field">
-              <label>Início da semana</label>
-              <select id="cfgWeekStart" class="text-input">
-                <option value="mon" ${state.settings.weekStartsOnMonday ? 'selected' : ''}>Segunda-feira</option>
-                <option value="sun" ${!state.settings.weekStartsOnMonday ? 'selected' : ''}>Domingo</option>
-              </select>
+            <div class="grid-2">
+              <div class="field">
+                <label>Início da semana</label>
+                <select id="cfgWeekStart" class="text-input">
+                  <option value="mon" ${state.settings.weekStartsOnMonday ? 'selected' : ''}>Segunda-feira</option>
+                  <option value="sun" ${!state.settings.weekStartsOnMonday ? 'selected' : ''}>Domingo</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Fundo de Oceano</label>
+                <label class="toggle-row" style="height:31px;padding:0 9px;">
+                  <span style="font-size:12px;">Vidro translúcido</span>
+                  <input type="checkbox" id="cfgOceanBg" ${state.settings.showOceanBg !== false ? 'checked' : ''} style="accent-color:var(--accent);" />
+                </label>
+              </div>
             </div>
             <div class="grid-2">
               <div class="field">
@@ -4851,6 +5315,7 @@
           card.querySelector('#cfgSnap').addEventListener('change', (e) => { state.settings.snapMinutes = Number(e.target.value); saveState(); renderAll(); });
           card.querySelector('#cfgHourH').addEventListener('change', (e) => { state.settings.hourHeight = Number(e.target.value); saveState(); renderAll(); });
           card.querySelector('#cfgWeekStart').addEventListener('change', (e) => { state.settings.weekStartsOnMonday = e.target.value === 'mon'; saveState(); renderAll(); });
+          card.querySelector('#cfgOceanBg').addEventListener('change', (e) => { state.settings.showOceanBg = e.target.checked; saveState(); renderAll(); });
           card.querySelector('#cfgGwOn').addEventListener('change', (e) => { state.settings.guardWorkOn = e.target.checked; saveState(); renderAll(); });
           card.querySelector('#cfgGwTime').addEventListener('change', (e) => { state.settings.guardWorkTime = e.target.value; saveState(); renderAll(); });
           card.querySelector('#cfgGsOn').addEventListener('change', (e) => { state.settings.guardSleepOn = e.target.checked; saveState(); renderAll(); });
@@ -5355,6 +5820,8 @@
       document.getElementById('menuApplyBase').addEventListener('click', () => { moreDrop.classList.remove('open'); applyBaseWeek(); });
       document.getElementById('menuSaveAsBase').addEventListener('click', () => { moreDrop.classList.remove('open'); saveCurrentWeekAsBase(); });
       document.getElementById('menuMinimal').addEventListener('click', () => { state.settings.minimalMode = !state.settings.minimalMode; saveState(); renderAll(); });
+      document.getElementById('btnThemeToggle').addEventListener('click', toggleDarkMode);
+      document.getElementById('menuDarkMode').addEventListener('click', toggleDarkMode);
       document.getElementById('menuOverdue').addEventListener('click', openOverdueModal);
       document.getElementById('menuClearWeek').addEventListener('click', () => {
         moreDrop.classList.remove('open');
