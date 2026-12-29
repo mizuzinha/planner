@@ -2000,8 +2000,11 @@
           <input type="url" id="syncUrlInput" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary" id="btnSaveSync" style="flex:1;">Salvar & Enviar</button>
-          <button class="btn btn-outline" id="btnPullSync">Puxar</button>
+          <button class="btn btn-primary" id="btnSaveSync" style="flex:1;">Salvar URL & Enviar</button>
+          <button class="btn btn-outline" id="btnPullSync">Puxar agora</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
+          Ao abrir ou voltar para o app no iPad/iPhone, ele busca automaticamente a versão mais recente da planilha.
         </div>
         <div class="dd-div" style="margin:4px 0;"></div>
         <div class="field">
@@ -2027,6 +2030,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'planner_v6';
+      const SYNC_URL_KEY = 'planner_sync_url';
       const START_HOUR = 5;
       const END_HOUR = 24;
       const TOTAL_HOURS = END_HOUR - START_HOUR; // 19h (05:00-00:00)
@@ -2407,13 +2411,15 @@
               guardSleepTime: '22:30',
               leftOpen: true,
               rightOpen: true,
-              syncUrl: ''
+              syncUrl: localStorage.getItem(SYNC_URL_KEY) || ''
             }, p.settings || {});
             if (!Array.isArray(p.categories) || !p.categories.length) p.categories = defaultCategories();
             if (!Array.isArray(p.baseTemplate)) p.baseTemplate = defaultBaseTemplate();
             if (!Array.isArray(p.projects)) p.projects = defaultProjects();
             if (!Array.isArray(p.tasks)) p.tasks = [];
             if (typeof p.therapyNotes !== 'string') p.therapyNotes = '';
+            const savedUrl = localStorage.getItem(SYNC_URL_KEY) || '';
+            if (!p.settings.syncUrl && savedUrl) p.settings.syncUrl = savedUrl;
             return p;
           }
         } catch (e) {}
@@ -2535,33 +2541,88 @@
         };
       }
 
-      /* Sync Cloud */
+      /* Sync Cloud (Google Sheets + Apps Script) */
+      let isSyncBusy = false;
+      function getSyncUrl() {
+        return (state.settings.syncUrl || localStorage.getItem(SYNC_URL_KEY) || '').trim();
+      }
       function setSyncDot(cls) { document.getElementById('syncDot').className = 'sync-dot' + (cls ? ' ' + cls : ''); }
-      async function pushToCloud() {
-        const url = (state.settings.syncUrl || '').trim();
+      function setSyncStatus(msg) {
+        const el = document.getElementById('syncStatusText');
+        if (el) el.textContent = msg;
+      }
+
+      async function pushToCloud(silent = true) {
+        const url = getSyncUrl();
         if (!url) return;
         setSyncDot('syncing');
         try {
-          await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+          // text/plain evita bloqueio CORS em modo no-cors no Safari (iPad/iPhone)
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(state)
+          });
           setSyncDot('ok');
-          document.getElementById('syncStatusText').textContent = 'Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        } catch { setSyncDot('err'); }
+          const hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          setSyncStatus('Enviado às ' + hhmm);
+          if (!silent) showToast('Enviado para o Google Sheets');
+        } catch {
+          setSyncDot('err');
+          setSyncStatus('Falha ao enviar (salvo localmente)');
+          if (!silent) showToast('Erro ao enviar para a nuvem');
+        }
       }
-      async function pullFromCloud() {
-        const url = (state.settings.syncUrl || '').trim();
-        if (!url) return showToast('Informe a URL do Apps Script.');
+
+      async function pullFromCloud(force = true, silent = false) {
+        const url = getSyncUrl();
+        if (!url) {
+          if (!silent) showToast('Informe a URL do Apps Script.');
+          return;
+        }
+        if (isSyncBusy) return;
+        isSyncBusy = true;
         setSyncDot('syncing');
         try {
-          const res = await fetch(url);
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
           const data = await res.json();
-          if (data && Array.isArray(data.tasks)) {
-            state = data;
-            saveState(false);
-            renderAll();
+          if (data && data.empty) {
             setSyncDot('ok');
-            showToast('Atualizado da nuvem');
-          } else { setSyncDot('err'); showToast('Dados inválidos'); }
-        } catch { setSyncDot('err'); showToast('Erro ao buscar da nuvem'); }
+            setSyncStatus('Planilha vazia — enviando dados...');
+            isSyncBusy = false;
+            await pushToCloud(silent);
+            return;
+          }
+          if (data && Array.isArray(data.tasks)) {
+            const remoteTs = Date.parse(data.updatedAt || '') || 0;
+            const localTs = Date.parse(state.updatedAt || '') || 0;
+            if (force || remoteTs > localTs) {
+              data.settings = Object.assign({}, state.settings, data.settings || {}, { syncUrl: url });
+              state = data;
+              saveState(false);
+              renderAll();
+              const hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              setSyncStatus('Atualizado às ' + hhmm);
+              if (!silent) showToast('Atualizado do Google Sheets');
+            } else {
+              const hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              setSyncStatus('Em dia (' + hhmm + ')');
+              if (!silent) showToast('Já está atualizado');
+            }
+            setSyncDot('ok');
+          } else {
+            setSyncDot('err');
+            if (!silent) showToast('Resposta inesperada da planilha');
+          }
+        } catch {
+          setSyncDot('err');
+          setSyncStatus('Offline (usando cópia local)');
+          if (!silent) showToast('Erro ao buscar da nuvem');
+        } finally {
+          isSyncBusy = false;
+        }
       }
 
       /* ========================================
@@ -4241,12 +4302,15 @@
       document.getElementById('closeSyncModal').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
       document.getElementById('closeSyncFooter').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
       document.getElementById('btnSaveSync').addEventListener('click', () => {
-        state.settings.syncUrl = document.getElementById('syncUrlInput').value.trim();
+        const cleanUrl = document.getElementById('syncUrlInput').value.trim();
+        state.settings.syncUrl = cleanUrl;
+        if (cleanUrl) localStorage.setItem(SYNC_URL_KEY, cleanUrl);
+        else localStorage.removeItem(SYNC_URL_KEY);
         saveState(false);
-        if (state.settings.syncUrl) { pushToCloud(); showToast('URL salva e sincronizando'); }
-        else { setSyncDot(''); showToast('Modo local ativo'); }
+        if (cleanUrl) { pushToCloud(false); }
+        else { setSyncDot(''); setSyncStatus('Salvo localmente'); showToast('Modo local ativo'); }
       });
-      document.getElementById('btnPullSync').addEventListener('click', pullFromCloud);
+      document.getElementById('btnPullSync').addEventListener('click', () => pullFromCloud(true, false));
       document.getElementById('btnExportJson').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
@@ -4282,6 +4346,16 @@
       requestAnimationFrame(() => {
         const tb = document.getElementById('tbScroll');
         if (tb) tb.scrollTop = 1.5 * getHourPx();
+      });
+
+      // Sincronização automática ao abrir o app ou voltar para a aba (iPad <-> iPhone)
+      if (getSyncUrl()) {
+        pullFromCloud(false, true);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && getSyncUrl()) {
+          pullFromCloud(false, true);
+        }
       });
     })();
   </script>
