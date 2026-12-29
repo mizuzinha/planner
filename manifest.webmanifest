@@ -1,0 +1,11 @@
+{
+  "name": "Planner",
+  "short_name": "Planner",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3FAF6",
+  "theme_color": "#DFF4EF",
+  "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }]
+}
