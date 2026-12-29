@@ -10,7 +10,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#DFF4EF" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="app-version" content="9.2" />
+  <meta name="app-version" content="9.3" />
   <link rel="manifest" href="manifest.webmanifest" />
   <title>Planner</title>
   <style>
@@ -2774,8 +2774,6 @@
     #btnRedo { display: none; }
     #btnRedo.show { display: inline-flex; }
     .dd-empty { padding: 6px 9px; font-size: 12px; color: var(--text-muted); }
-    #dayPresetMenu { display: flex; flex-direction: column; gap: 2px; }
-    #dayPresetMenu .dd-item { width: 100%; }
     .dropdown { max-height: calc(100dvh - 84px); overflow-y: auto; }
 
     .hour-lbl.is-half { opacity: 1; }
@@ -2785,7 +2783,7 @@
     .mc-dow.wk, .mc-wk, .allday-gutter, .dtc-today-tag { color: var(--accent-hover); }
     body.ocean-bg:not(.dark-mode) .left-pane,
     body.ocean-bg:not(.dark-mode) .center-pane,
-    body.ocean-bg:not(.dark-mode) .right-pane { background: rgba(255, 255, 255, 0.82); }
+    body.ocean-bg:not(.dark-mode) .right-pane { background: rgba(255, 255, 255, var(--ga)); }
     .day-tasks-col.is-focus-day .dtc-dow { color: var(--accent-hover); }
     .now-time-tag { background: #C43C3C; }
     body.dark-mode .btn-primary,
@@ -2932,6 +2930,141 @@
       .now-strip:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--border-soft); background: var(--bg-panel); flex-shrink: 0; }
     }
 
+    /* ========================================
+       v9.3: VIDRO, TEMPO LIVRE, ROTINA E MODELOS DE DIA
+       ======================================== */
+    body { --ga: 0.5; --gad: 0.46; --ca: 0.84; --cad: 0.7; }
+    body.glass-suave { --ga: 0.72; --gad: 0.68; --ca: 0.9; --cad: 0.84; }
+    body.glass-forte { --ga: 0.34; --gad: 0.32; --ca: 0.74; --cad: 0.58; }
+
+    /* Texto mais escuro sobre o vidro claro: mantém a leitura com o fundo aparecendo */
+    body.ocean-bg:not(.dark-mode) {
+      --text-primary: #0E2C24;
+      --text-body: #16312A;
+      --text-muted: #213C33;
+      --text-faint: #29463C;
+      --accent-hover: #0D4C3A;
+    }
+    body.ocean-bg:not(.dark-mode) .topbar,
+    body.ocean-bg:not(.dark-mode) .left-pane,
+    body.ocean-bg:not(.dark-mode) .center-pane,
+    body.ocean-bg:not(.dark-mode) .right-pane {
+      --bg-panel: rgba(255, 255, 255, 0.52);
+      --bg-subtle: rgba(255, 255, 255, 0.26);
+      --bg-hover: rgba(255, 255, 255, 0.46);
+      --accent-soft: rgba(255, 255, 255, 0.5);
+      --border: rgba(255, 255, 255, 0.62);
+      --border-soft: rgba(255, 255, 255, 0.42);
+      --border-dash: rgba(14, 60, 50, 0.13);
+      --border-qtr: rgba(14, 60, 50, 0.05);
+      --border-strong: rgba(14, 60, 50, 0.24);
+    }
+    body.dark-mode.ocean-bg .topbar,
+    body.dark-mode.ocean-bg .left-pane,
+    body.dark-mode.ocean-bg .center-pane,
+    body.dark-mode.ocean-bg .right-pane {
+      --bg-panel: rgba(150, 226, 212, 0.09);
+      background: rgba(10, 26, 28, var(--gad));
+    }
+    body.ocean-bg:not(.dark-mode) .topbar { background: rgba(255, 255, 255, var(--ga)); }
+    body.ocean-bg .topbar,
+    body.ocean-bg .left-pane,
+    body.ocean-bg .center-pane,
+    body.ocean-bg .right-pane {
+      backdrop-filter: blur(26px) saturate(150%) brightness(1.12);
+      -webkit-backdrop-filter: blur(26px) saturate(150%) brightness(1.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 0.5px rgba(255, 255, 255, 0.28), 0 10px 30px rgba(8, 48, 43, 0.16);
+    }
+    body.dark-mode.ocean-bg .topbar,
+    body.dark-mode.ocean-bg .left-pane,
+    body.dark-mode.ocean-bg .center-pane,
+    body.dark-mode.ocean-bg .right-pane {
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(200, 255, 244, 0.16), 0 14px 36px rgba(0, 0, 0, 0.34);
+    }
+    body.ocean-bg .left-pane.collapsed, body.ocean-bg .right-pane.collapsed { box-shadow: none; }
+    body.ocean-bg:not(.dark-mode) .segmented,
+    body.ocean-bg:not(.dark-mode) .week-nav { background: rgba(255, 255, 255, 0.3); border-color: rgba(255, 255, 255, 0.4); }
+    body.ocean-bg:not(.dark-mode) .seg-btn.active { background: rgba(255, 255, 255, 0.82); }
+    body.ocean-bg:not(.dark-mode) .cal-sticky-top { background: rgba(228, 246, 241, 0.86); }
+    body.ocean-bg .mc-day.other { opacity: 1; font-weight: 400; color: var(--text-faint); }
+    body.dark-mode .dtc-today-tag { color: #6FE3C6; }
+    /* Colunas fixas: desfocam o que passa por baixo ao rolar */
+    body.ocean-bg:not(.dark-mode) .cal-corner,
+    body.ocean-bg:not(.dark-mode) .hours-gutter,
+    body.ocean-bg:not(.dark-mode) .allday-gutter { background: rgba(236, 250, 246, 0.62); }
+    body.ocean-bg:not(.dark-mode) .cal-bottom-tray { background: rgba(255, 255, 255, 0.42); }
+    body.ocean-bg:not(.dark-mode) .tb-unsched-bubble { background: rgba(255, 255, 255, 0.4); }
+    body.ocean-bg:not(.dark-mode) .day-tasks-col.is-today { background: rgba(255, 255, 255, 0.2); }
+    body.ocean-bg:not(.dark-mode) .cal-day-head.is-today { background: rgba(255, 255, 255, 0.34); }
+    body.ocean-bg:not(.dark-mode) .modal-backdrop { background: rgba(10, 44, 40, 0.2); }
+    body.ocean-bg:not(.dark-mode) .modal { background: rgba(250, 255, 253, 0.8); }
+    body.ocean-bg:not(.dark-mode) .dropdown { background: rgba(250, 255, 253, 0.8); }
+    body.ocean-bg:not(.dark-mode) .proj-card,
+    body.ocean-bg:not(.dark-mode) .therapy-panel { background: rgba(255, 255, 255, 0.46); }
+    body.ocean-bg:not(.dark-mode) .cselect-menu { --bg-panel: #F8FEFC; --bg-hover: #E3F3EC; background: #F8FEFC; }
+
+    /* Tempo livre do dia */
+    .day-free { display: block; padding: 0 4px 9px; cursor: pointer; }
+    .df-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; overflow: hidden; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .df-line b { font-size: 17px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em; }
+    .df-of { margin-left: auto; font-size: 11px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; }
+    .df-bar { display: block; height: 4px; margin-top: 5px; border-radius: 99px; background: rgba(14, 60, 50, 0.13); overflow: hidden; }
+    .df-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+    .day-free.is-full .df-bar i { background: #C98924; }
+    .day-free.is-over .df-bar i { background: var(--danger); }
+    .day-free.is-over b, .day-free.is-over .df-line { color: #A33131; }
+    body.dark-mode .df-bar { background: rgba(145, 224, 208, 0.16); }
+    body.dark-mode .day-free.is-over b, body.dark-mode .day-free.is-over .df-line { color: #FF9C9C; }
+    body.week-fit .df-of { display: none; }
+    body.week-fit .df-line b { font-size: 15px; }
+
+    /* Rotina: só reserva o tempo; marcar é opcional */
+    .routine-bar { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .routine-bar .routine-head { flex: 1; min-width: 0; }
+    .routine-bar .icon-btn { flex-shrink: 0; width: 28px; height: 28px; color: var(--text-muted); }
+    body.no-marks .task-card.is-habit .chk { display: none; }
+    body.no-marks.touch-ui .task-card.is-habit .tc-meta, body.no-marks .task-card.is-habit .tc-meta { padding-left: 0; }
+
+    .ed-hint { font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
+    .ed-sec { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--text-primary); }
+    .ed-row { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.5); }
+    body.dark-mode .ed-row { background: rgba(145, 224, 208, 0.06); }
+    .ed-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .ed-line .text-input { min-width: 0; }
+    .ed-line .ed-title { flex: 1; }
+    .ed-line select.text-input { width: auto; flex: 0 1 auto; max-width: 140px; padding-right: 28px; }
+    .ed-line input[type="time"].text-input { width: 104px; flex: 0 0 auto; }
+    .ed-line .ed-push { margin-left: auto; }
+    .ed-days { display: flex; gap: 3px; }
+    .ed-day { width: 29px; height: 29px; padding: 0; border-radius: 50%; border: 1px solid var(--border); font-size: 12px; font-weight: 650; color: var(--text-muted); }
+    .ed-day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    body.dark-mode .ed-day[aria-pressed="true"] { color: #06231C; }
+    .ed-link { padding: 4px 2px; font-size: 12px; font-weight: 650; color: var(--accent-hover); white-space: nowrap; }
+    .ed-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ed-slim { flex-direction: row; align-items: center; padding: 7px 10px; }
+    .ed-slim > span { flex: 1; min-width: 0; }
+    .ed-slim b { display: block; font-size: 13px; font-weight: 650; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ed-slim small { display: block; font-size: 12px; color: var(--text-muted); }
+    #routineBody, #tplBody { display: flex; flex-direction: column; gap: 9px; }
+    #routineBody > *, #tplBody > * { flex-shrink: 0; }
+    #tplBody .cap-chips { padding-top: 0; }
+    .opt-row select.text-input { flex: 0 0 auto; max-width: 118px; }
+    .opt-row { display: flex; align-items: center; gap: 12px; padding: 5px 0; cursor: pointer; }
+    .opt-row > span { flex: 1; }
+    .opt-row b { display: block; font-size: 13px; font-weight: 650; color: var(--text-primary); }
+    .opt-row small { display: block; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+    .switch { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 42px; height: 26px; margin: 0; border-radius: 99px; background: rgba(14, 60, 50, 0.22); position: relative; cursor: pointer; transition: background 0.16s ease; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.16s ease; }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::after { transform: translateX(16px); }
+    body.dark-mode .switch:not(:checked) { background: rgba(145, 224, 208, 0.22); }
+    body.touch-ui .ed-day { width: 36px; height: 36px; }
+    body.touch-ui .ed-link { min-height: 38px; padding: 0 6px; }
+    body.touch-ui .routine-bar .icon-btn { min-width: 40px; }
+    @media (prefers-reduced-transparency: reduce) { body { --ga: 0.92; --gad: 0.92; --ca: 1; --cad: 1; } }
+
     /* Toque (iPad e celular): alvos maiores */
     body.touch-ui .hide-touch { display: none; }
     body.touch-ui .icon-btn { min-width: 40px; min-height: 40px; }
@@ -3070,12 +3203,16 @@
             </button>
 
             <div class="dd-div"></div>
-            <div class="dd-sec">Modelos de dia</div>
-            <div id="dayPresetMenu"></div>
-            <button class="dd-item" id="menuSaveDay">
+            <button class="dd-item" id="menuRoutine">
               <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Salvar dia em foco como modelo
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><polyline points="20 4 20 8.5 15.5 8.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><polyline points="4 20 4 15.5 8.5 15.5"/></svg>
+                Editar rotina
+              </span>
+            </button>
+            <button class="dd-item" id="menuTemplates">
+              <span class="dd-left">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+                Modelos de dia
               </span>
             </button>
 
@@ -3111,10 +3248,10 @@
                 Categorias & Cores
               </span>
             </button>
-            <button class="dd-item" data-open-cfg="grid">
+            <button class="dd-item" data-open-cfg="view">
               <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><line x1="3.5" y1="10" x2="20.5" y2="10"/></svg>
-                Linhas de Corte
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                O que mostrar
               </span>
             </button>
             <button class="dd-item" id="menuSync">
@@ -3504,6 +3641,7 @@
       </div>
       <div class="modal-tabs" id="settingsTabs">
         <button class="mtab-btn active" data-cfgtab="categories">Categorias & Cores</button>
+        <button class="mtab-btn" data-cfgtab="view">O que mostrar</button>
         <button class="mtab-btn" data-cfgtab="grid">Linhas de Corte</button>
       </div>
       <div class="modal-body" id="settingsBody"></div>
@@ -3514,30 +3652,38 @@
     </div>
   </div>
 
-  <!-- MODAL: SALVAR O DIA EM FOCO COMO MODELO -->
-  <div class="modal-backdrop" id="presetModal">
-    <form class="modal" id="presetForm" style="max-width:340px;">
+  <!-- MODAL: EDITAR ROTINA -->
+  <div class="modal-backdrop" id="routineModal">
+    <div class="modal" style="max-width:520px;">
       <div class="modal-head">
-        <div class="modal-title">Salvar modelo de dia</div>
-        <button type="button" class="icon-btn" id="closePresetModal" title="Fechar">
+        <div class="modal-title">Rotina</div>
+        <button class="icon-btn" id="closeRoutineModal" title="Fechar">
           <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
         </button>
       </div>
-      <div class="modal-body">
-        <div class="field">
-          <label for="presetName">Nome do modelo</label>
-          <input type="text" id="presetName" class="text-input" placeholder="Ex.: Dia no escritório" autocomplete="off" />
-        </div>
-        <div style="font-size:12px;color:var(--text-muted);" id="presetSource"></div>
-      </div>
+      <div class="modal-body" id="routineBody"></div>
       <div class="modal-foot">
-        <span></span>
+        <button class="btn btn-soft" id="addRoutine">+ Nova</button>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-outline" id="cancelPreset">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar</button>
+          <button class="btn btn-outline" id="cancelRoutine">Cancelar</button>
+          <button class="btn btn-primary" id="saveRoutineBtn">Salvar</button>
         </div>
       </div>
-    </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MODELOS DE DIA (lista e editor) -->
+  <div class="modal-backdrop" id="tplModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div class="modal-title" id="tplTitle">Modelos de dia</div>
+        <button class="icon-btn" id="closeTplModal" title="Fechar">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="tplBody"></div>
+      <div class="modal-foot" id="tplFoot"></div>
+    </div>
   </div>
 
   <!-- MODAL: APLICAR MODELO DE DIA -->
@@ -3555,9 +3701,16 @@
           <select id="officeDaySelect" style="display:none;"></select>
           <div class="cselect" id="csOfficeDay"></div>
         </div>
+        <div class="field">
+          <label for="tplMode">O que fazer com o que já está no dia</label>
+          <select id="tplMode" class="text-input">
+            <option value="add">Manter tudo e juntar o modelo</option>
+            <option value="swap">Trocar a rotina pelo modelo</option>
+          </select>
+        </div>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-danger-soft" id="deleteDayPreset">Excluir modelo</button>
+        <span></span>
         <div style="display:flex;gap:6px;">
           <button class="btn btn-outline" id="cancelOffice">Cancelar</button>
           <button class="btn btn-primary" id="confirmOffice">Aplicar</button>
@@ -3598,7 +3751,7 @@
         <div class="sync-card">
           <div class="sync-card-row">
             <span style="font-size:12px;font-weight:700;color:var(--text-primary);">Versão do App (HTML)</span>
-            <span class="sync-badge ok" id="appVerBadge">v9.2</span>
+            <span class="sync-badge ok" id="appVerBadge">v9.3</span>
           </div>
           <div style="font-size:11px;color:var(--text-muted);line-height:1.4;" id="appVerHint">
             Verifica se há um novo index.html publicado no GitHub Pages e recarrega sem perder seus dados.
@@ -3676,7 +3829,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '9.2';
+      const APP_VERSION = '9.3';
       const STORAGE_KEY = 'planner_v6';
       const SYNC_URL_KEY = 'planner_sync_url';
 
@@ -3839,7 +3992,7 @@
           const bdMix = mixRgb(base, darkBase, 0.38);
           const txMix = mixRgb(base, lightInk, 0.76);
           return {
-            bg: `rgba(${bgMix.r}, ${bgMix.g}, ${bgMix.b}, 0.84)`,
+            bg: `rgba(${bgMix.r}, ${bgMix.g}, ${bgMix.b}, var(--cad, 0.84))`,
             bd: `rgba(${bdMix.r}, ${bdMix.g}, ${bdMix.b}, 0.72)`,
             tx: rgbCss(txMix),
             dot: hex
@@ -3852,7 +4005,7 @@
         const bd = mixRgb(base, white, 0.52);
         const tx = mixRgb(base, ink, lum > 0.65 ? 0.64 : (lum > 0.5 ? 0.5 : 0.4));
         return {
-          bg: `rgba(${bg.r}, ${bg.g}, ${bg.b}, 0.90)`,
+          bg: `rgba(${bg.r}, ${bg.g}, ${bg.b}, var(--ca, 0.9))`,
           bd: rgbCss(bd),
           tx: rgbCss(tx),
           dot: hex
@@ -4088,7 +4241,7 @@
       const CORRUPT_KEY = 'planner_v6_danificado';
       const COLS = ['tasks', 'projects', 'categories', 'baseTemplate'];
       // Só estas configurações vão para a nuvem. Tema, painéis e URL são de cada aparelho.
-      const SHARED_SETTINGS = ['weekStartsOnMonday', 'snapMinutes', 'hourHeight', 'guardLunchOn', 'guardLunchTime', 'guardWorkOn', 'guardWorkTime', 'guardSleepOn', 'guardSleepTime'];
+      const SHARED_SETTINGS = ['weekStartsOnMonday', 'snapMinutes', 'hourHeight', 'guardLunchOn', 'guardLunchTime', 'guardWorkOn', 'guardWorkTime', 'guardSleepOn', 'guardSleepTime', 'showRoutine', 'markRoutine', 'showNow', 'showOverdue'];
       const TOMBSTONE_DAYS = 180;
       let storageOk = true;
       let backupAt = 0; // última vez que a cópia de segurança foi renovada
@@ -4116,7 +4269,8 @@
           guardWorkOn: true, guardWorkTime: '18:45',
           guardSleepOn: true, guardSleepTime: '22:30',
           darkMode: false, showOceanBg: true, leftOpen: true, rightOpen: true,
-          weekFit: 'auto', syncUrl: savedUrl
+          weekFit: 'auto', syncUrl: savedUrl,
+          glass: 'media', showRoutine: true, markRoutine: false, showNow: false, showOverdue: false
         };
       }
 
@@ -4160,6 +4314,8 @@
             id: String(d.id || uid('dp')), name: String(d.name || 'Modelo'), hint: String(d.hint || ''),
             items: arr(d.items).map(cleanBlock)
           })),
+          // null = o app sugere (o que repete em 2 dias ou mais); lista = você escolheu
+          routine: Array.isArray(src.routine) ? [...new Set(src.routine.map(k => String(k)).filter(Boolean))].sort() : null,
           baseDefault: arr(src.baseDefault).map(cleanBlock),
           therapyLabel: String(src.therapyLabel || '')
         };
@@ -4536,6 +4692,7 @@
       /* ---- ROTINA: hábitos da Semana Base que se repetem em 2 dias ou mais ---- */
       const habitKey = (title) => String(title || '').trim().toLowerCase();
       function getHabitKeys(weekDates) {
+        if (state.personal.routine) return new Set(state.personal.routine);
         const days = new Map();
         const add = (title, dow) => {
           const k = habitKey(title);
@@ -4811,7 +4968,8 @@
           planned: plannedMins,
           available: availableMins,
           over: plannedMins > availableMins,
-          text: `${formatDurClock(plannedMins)} / ${formatDurClock(availableMins)}`
+          free: formatDurHuman(Math.abs(availableMins - plannedMins)),
+          text: `${formatDurHuman(Math.abs(availableMins - plannedMins))} ${plannedMins > availableMins ? 'a mais' : 'livres'}`
         };
       }
 
@@ -5161,7 +5319,13 @@
 
         if (isObj(parsed) && parsed.kind === 'planner-modelos') {
           pushUndo('importar modelos');
-          state.personal = cleanPersonal(parsed);
+          // Mantém a rotina e os modelos de dia que você já criou ou editou aqui
+          const mine = state.personal;
+          const next = cleanPersonal(parsed);
+          const ids = new Set(mine.dayPresets.map(p => p.id));
+          next.dayPresets = [...mine.dayPresets, ...next.dayPresets.filter(p => !ids.has(p.id))];
+          if (mine.routine) next.routine = mine.routine;
+          state.personal = next;
           saveState();
           renderAll();
           closeModal('syncModal');
@@ -5623,6 +5787,8 @@
         const showOcean = state.settings.showOceanBg !== false;
         document.body.classList.toggle('dark-mode', isDark);
         document.body.classList.toggle('ocean-bg', showOcean);
+        ['suave', 'forte'].forEach(g => document.body.classList.toggle('glass-' + g, state.settings.glass === g));
+        document.body.classList.toggle('no-marks', !state.settings.markRoutine);
         const metaTc = document.getElementById('metaThemeColor');
         if (metaTc) metaTc.setAttribute('content', isDark ? '#0B2022' : (showOcean ? '#5DBDB2' : '#F3FAF6'));
         const slot = document.getElementById('themeIconSlot');
@@ -5682,7 +5848,7 @@
         else if (currentView === 'projects') renderProjectsView();
         renderTimeboxPane();
         renderNow();
-        renderDayPresetMenu();
+
         updateUndoUI();
         updateSyncPillUI();
         restoreFocus(focus);
@@ -5776,7 +5942,7 @@
         const pillTxt = document.getElementById('overduePillText');
         const badge = document.getElementById('tagOverdue');
         if (pill && pillTxt) {
-          pill.classList.toggle('show', n > 0 && !isEditingBase);
+          pill.classList.toggle('show', !!state.settings.showOverdue && n > 0 && !isEditingBase);
           pillTxt.textContent = String(n);
           pill.title = n === 1 ? '1 pendência de dias anteriores' : `${n} pendências de dias anteriores`;
         }
@@ -6045,17 +6211,20 @@
                 ${iso === todayIso ? '<span class="dtc-today-tag">Hoje</span>' : ''}
               </div>
             </div>
+            <div class="day-free${cap.over ? ' is-over' : (cap.planned >= cap.available * 0.85 ? ' is-full' : '')}" title="${formatDurHuman(cap.planned)} planejadas de ${formatDurHuman(cap.available)} disponíveis, já sem sono e trabalho">
+              <span class="df-line"><b>${cap.free}</b> ${cap.over ? 'a mais' : 'livres'}<span class="df-of">de ${formatDurHuman(cap.available)}</span></span>
+              <span class="df-bar" aria-hidden="true"><i style="width:${cap.available ? Math.min(100, Math.round(cap.planned / cap.available * 100)) : 100}%"></i></span>
+            </div>
             <div class="dtc-add-row">
               <div class="dtc-capsule">
                 <input type="text" class="dtc-add-input" data-date="${iso}" placeholder="+ Tarefa" title="Adicionar tarefa. Ex.: Mercado 18h 1h" aria-label="Adicionar tarefa em ${DOW_FULL[d.getDay()]}. Pode incluir hora e duração" autocomplete="off" />
-                <span class="time-pill ${cap.over ? 'over-cap' : ''}" title="${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} livres (fora sono e trabalho)">${cap.text}</span>
               </div>
               <div class="cap-chips" aria-live="polite" hidden></div>
             </div>
             <div class="dtc-list" data-list-type="day" data-date="${iso}"></div>
           `;
 
-          col.querySelector('.dtc-head').addEventListener('click', () => { focusDayIso = iso; renderAll(); });
+          col.querySelectorAll('.dtc-head, .day-free').forEach(h => h.addEventListener('click', () => { focusDayIso = iso; renderAll(); }));
 
           const inp = col.querySelector('.dtc-add-input');
           inp.value = drafts.get(iso) || '';
@@ -6078,7 +6247,7 @@
           });
 
           const list = col.querySelector('.dtc-list');
-          const habits = visibleTasks.filter(t => isHabit(t, habitKeys));
+          const habits = state.settings.showRoutine ? visibleTasks.filter(t => isHabit(t, habitKeys)) : [];
           const single = visibleTasks.filter(t => !habits.includes(t));
           if (habits.length) buildRoutine(list, iso, habits);
           if (!single.length) list.insertAdjacentHTML('beforeend', `<div class="dtc-empty">${habits.length ? 'Só a rotina' : '—'}</div>`);
@@ -6090,26 +6259,36 @@
         board.scrollLeft = keepLeft;
       }
 
-      // Rotina do dia numa faixa de ícones: um toque marca; a seta abre os cartões completos
+      // Rotina do dia numa faixa de ícones. Serve para reservar o tempo; marcar como feito é opcional
       const routineOpen = new Set();
       function buildRoutine(list, iso, habits) {
         const byTime = habits.slice().sort((a, b) => (a.start === null) - (b.start === null) || (a.start || 0) - (b.start || 0) || (a.order || 0) - (b.order || 0));
-        const doneCount = habits.filter(t => t.done).length;
+        const marks = !!state.settings.markRoutine;
+        const total = habits.reduce((sum, t) => sum + (t.dur || 30), 0);
         const open = routineOpen.has(iso);
-        const all = doneCount === habits.length;
 
+        const bar = document.createElement('div');
+        bar.className = 'routine-bar';
         const head = document.createElement('button');
         head.type = 'button';
-        head.className = `routine-head${all ? ' all-done' : ''}`;
+        head.className = 'routine-head';
         head.dataset.focusId = 'rotina-' + iso;
         head.setAttribute('aria-expanded', String(open));
-        head.title = open ? 'Recolher rotina' : 'Abrir rotina para editar ou mover';
-        head.innerHTML = `<span><b>Rotina</b> ${doneCount} de ${habits.length}</span><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+        head.title = open ? 'Recolher a rotina deste dia' : 'Ver as tarefas da rotina deste dia';
+        head.innerHTML = `<span><b>Rotina</b> ${formatDurHuman(total)}</span><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
         head.addEventListener('click', () => {
           if (open) routineOpen.delete(iso); else routineOpen.add(iso);
           renderAll();
         });
-        list.appendChild(head);
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'icon-btn';
+        edit.title = 'Editar rotina: escolher tarefas, dias e duração';
+        edit.setAttribute('aria-label', 'Editar rotina');
+        edit.innerHTML = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+        edit.addEventListener('click', openRoutineModal);
+        bar.append(head, edit);
+        list.appendChild(bar);
 
         if (open) {
           byTime.forEach(t => {
@@ -6136,16 +6315,18 @@
         byTime.forEach(t => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = `habit${t.done ? ' done' : ''}`;
+          const done = marks && t.done;
+          b.className = `habit${done ? ' done' : ''}`;
           b.dataset.focusId = t.id;
           applyColorVars(b, getTaskColor(t));
           const time = t.start !== null ? formatHHMM(t.start) : '';
           b.title = `${t.title}${time ? ', ' + time : ''}, ${formatDurHuman(t.dur)}`;
-          b.setAttribute('aria-pressed', String(!!t.done));
+          if (marks) b.setAttribute('aria-pressed', String(!!t.done));
           b.setAttribute('aria-label', `${t.title}${time ? ', ' + time : ''}`);
-          b.innerHTML = `<span class="habit-ico">${t.done ? CHECK_SVG : (getBlockIconHtml(t) || `<span class="habit-abbr">${escapeHtml(t.title.trim().slice(0, 3))}</span>`)}</span><span class="habit-time">${time || escapeHtml(tagFor(t))}</span>`;
+          b.innerHTML = `<span class="habit-ico">${done ? CHECK_SVG : (getBlockIconHtml(t) || `<span class="habit-abbr">${escapeHtml(t.title.trim().slice(0, 3))}</span>`)}</span><span class="habit-time">${time || escapeHtml(tagFor(t))}</span>`;
           b.addEventListener('click', () => {
             if (Date.now() < suppressClickUntil) return;
+            if (!marks) return openEditModal({ isBase: false, id: t.id });
             pushUndo('marcar rotina');
             t.done = !t.done;
             saveState();
@@ -6212,7 +6393,7 @@
       }
 
       function renderNow() {
-        const html = isEditingBase ? '' : nowHtml();
+        const html = isEditingBase || !state.settings.showNow ? '' : nowHtml();
         [['nowCard', focusDayIso === todayIso], ['nowStrip', currentView !== 'projects']].forEach(([id, show]) => {
           const el = document.getElementById(id);
           const want = show ? html : '';
@@ -6257,7 +6438,7 @@
               <div class="cdh-left">
                 <span class="cdh-dow" style="color:var(--text-primary);">${DOW_SHORT[dow]}</span>
               </div>
-              <span class="time-pill ${cap.over ? 'over-cap' : ''}" title="${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} livres">${cap.text}</span>
+              <span class="time-pill ${cap.over ? 'over-cap' : ''}" title="${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} disponíveis">${cap.text}</span>
             `;
             head.addEventListener('click', () => { focusBaseDow = dow; renderAll(); });
             daysRow.appendChild(head);
@@ -6318,7 +6499,7 @@
               <span class="cdh-dow">${DOW_SHORT[d.getDay()]}</span>
               <span class="cdh-num">${d.getDate()}</span>
             </div>
-            <span class="time-pill ${cap.over ? 'over-cap' : ''}" title="${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} livres">${cap.text}</span>
+            <span class="time-pill ${cap.over ? 'over-cap' : ''}" title="${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} disponíveis">${cap.text}</span>
           `;
           head.addEventListener('click', () => { focusDayIso = iso; renderAll(); });
           daysRow.appendChild(head);
@@ -6455,7 +6636,7 @@
         dayLabelEl.innerHTML = `<span>${DOW_FULL[d.getDay()]}</span><span class="tb-day-badge">${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</span>`;
         totalEl.textContent = cap.text;
         totalEl.className = `time-pill${cap.over ? ' over-cap' : ''}`;
-        totalEl.title = `${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} livres (fora sono e trabalho)`;
+        totalEl.title = `${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} disponíveis (fora sono e trabalho)`;
 
         // Balãozinho inferior de tarefas do dia sem horário
         unschedWrap.classList.remove('hidden-tray');
@@ -7026,6 +7207,26 @@
           return;
         }
 
+        if (settingsTab === 'view') {
+          const card = document.createElement('div');
+          card.className = 'cfg-card';
+          const opts = [
+            ['showRoutine', 'Rotina recolhida', 'Junta as tarefas que se repetem no topo de cada dia. Desligada, elas aparecem como cartões comuns.'],
+            ['markRoutine', 'Marcar a rotina como feita', 'Um toque no ícone marca. Desligado, a rotina só reserva o tempo e o toque abre a tarefa.'],
+            ['showNow', 'Agora e Depois', 'Mostra o que está acontecendo e o que vem em seguida.'],
+            ['showOverdue', 'Aviso de pendências', 'Mostra no topo quantas tarefas de dias anteriores ficaram sem marcar.']
+          ];
+          card.innerHTML = opts.map(([k, name, txt]) => `<label class="opt-row"><span><b>${name}</b><small>${txt}</small></span><input type="checkbox" class="switch" data-opt="${k}" ${state.settings[k] ? 'checked' : ''} /></label>`).join('') +
+            `<div class="opt-row" style="cursor:default;"><span><b>Transparência do vidro</b><small>Vale só para este aparelho.</small></span>
+              <select class="text-input" id="cfgGlass" aria-label="Transparência do vidro" style="width:auto;">
+                ${[['suave', 'Suave'], ['media', 'Média'], ['forte', 'Forte']].map(([v, n]) => `<option value="${v}"${(state.settings.glass || 'media') === v ? ' selected' : ''}>${n}</option>`).join('')}
+              </select></div>`;
+          card.querySelectorAll('[data-opt]').forEach(i => i.addEventListener('change', () => { state.settings[i.dataset.opt] = i.checked; saveState(); renderAll(); }));
+          card.querySelector('#cfgGlass').addEventListener('change', (e) => { state.settings.glass = e.target.value; saveState(); renderAll(); });
+          body.appendChild(card);
+          return;
+        }
+
         if (settingsTab === 'grid') {
           const card = document.createElement('div');
           card.className = 'cfg-card';
@@ -7462,11 +7663,18 @@
       }
 
       /* Modelos de dia: ficam nos seus dados, não no código */
-      function applyDayPreset(preset, iso) {
+      // 'add' mantém o dia e junta o que falta; 'swap' troca a rotina e mantém as tarefas avulsas
+      function applyDayPreset(preset, iso, mode = 'swap') {
         pushUndo(preset.name);
         const dow = fromISO(iso).getDay();
-        state.tasks = state.tasks.filter(t => !(t.date === iso && (t.fixed || isFoundation(t))));
-        preset.items.filter(it => !Array.isArray(it.dows) || it.dows.includes(dow)).forEach((it, idx) => {
+        const roleOf = (x) => getCategory(x.cat).role;
+        const roles = new Set(preset.items.map(roleOf));
+        if (mode === 'swap') {
+          // Sono e trabalho só saem se o modelo trouxer os dele
+          state.tasks = state.tasks.filter(t => !(t.date === iso && (isFoundation(t) ? roles.has(roleOf(t)) : t.fixed)));
+        }
+        const already = new Set(mode === 'add' ? state.tasks.filter(t => t.date === iso).map(t => habitKey(t.title)) : []);
+        preset.items.filter(it => (!Array.isArray(it.dows) || it.dows.includes(dow)) && !already.has(habitKey(it.title))).forEach((it, idx) => {
           const task = {
             id: uid(), title: it.title, cat: getCategory(it.cat).id, dur: it.dur, date: iso, start: it.start,
             done: false, essential: !!it.essential, projectId: it.projectId || null, subtasks: [], notes: it.notes || '',
@@ -7480,31 +7688,267 @@
         showToast(`${preset.name} aplicado`, true);
       }
 
-      function saveDayAsPreset(name) {
-        const items = state.tasks.filter(t => t.date === focusDayIso).sort((a, b) => (a.start ?? 2000) - (b.start ?? 2000)).map(t => {
-          const it = { title: t.title, cat: t.cat, dur: t.dur, start: t.start, essential: !!t.essential, projectId: t.projectId || null, notes: t.notes || '' };
-          if (typeof t.icon === 'string') it.icon = t.icon;
-          return it;
+      /* ---- EDITORES: rotina e modelos de dia ---- */
+      const X_SVG = '<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+      const durOptions = (cur) => [...new Set([15, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300, 360, 480, cur])].sort((a, b) => a - b)
+        .map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${formatDurHuman(m)}</option>`).join('');
+      const catOptions = (cur, all) => state.categories.filter(c => all || c.role === 'task' || c.id === cur)
+        .map(c => `<option value="${escapeHtml(c.id)}"${c.id === cur ? ' selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+
+      let routineDraft = [], routineStart = '';
+      function openRoutineModal() {
+        moreDrop.classList.remove('open');
+        const week = getVisibleWeekDates();
+        const keys = getHabitKeys(week);
+        const groups = new Map();
+        const add = (x, dow) => {
+          if (x.projectId || isFoundation(x)) return;
+          const k = habitKey(x.title);
+          if (!groups.has(k)) groups.set(k, { key: k, title: x.title, dur: x.dur, cat: getCategory(x.cat).id, days: [], on: keys.has(k) });
+          const g = groups.get(k);
+          if (!g.days.includes(dow)) g.days.push(dow);
+        };
+        state.baseTemplate.forEach(b => add(b, b.dow));
+        const seen = new Set(groups.keys());
+        const dowOf = new Map(week.map(d => [toISO(d), d.getDay()]));
+        // O que está fixo só nesta semana também pode ser editado aqui
+        state.tasks.forEach(t => { if (t.fixed && dowOf.has(t.date) && !seen.has(habitKey(t.title))) add(t, dowOf.get(t.date)); });
+        routineDraft = [...groups.values()].map(g => {
+          g.days.sort();
+          return { ...g, orig: { title: g.title, dur: g.dur, cat: g.cat, days: g.days.slice() } };
         });
-        pushUndo('salvar modelo de dia');
-        state.personal.dayPresets.push({ id: uid('dp'), name, hint: '', items });
-        saveState();
-        renderAll();
-        showToast(`Modelo "${name}" salvo`, true);
+        routineStart = JSON.stringify(routineDraft);
+        renderRoutineModal();
+        document.getElementById('routineModal').classList.add('open');
       }
 
-      function renderDayPresetMenu() {
-        const box = document.getElementById('dayPresetMenu');
-        const list = state.personal.dayPresets;
-        box.innerHTML = list.length ? '' : '<div class="dd-empty">Nenhum modelo de dia salvo.</div>';
-        list.forEach(p => {
-          const b = document.createElement('button');
-          b.className = 'dd-item';
-          b.innerHTML = `<span class="dd-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg><span>${escapeHtml(p.name)}</span></span>`;
-          b.addEventListener('click', () => openDayPresetModal(p.id));
-          box.appendChild(b);
-        });
+      const dayNames = (days) => days.length === 7 ? 'todos os dias' : getOrderedDows().filter(d => days.includes(d)).map(d => DOW_SHORT[d].toLowerCase()).join(', ') || 'nenhum dia';
+      function renderRoutineModal() {
+        const body = document.getElementById('routineBody');
+        const list = routineDraft.map((r, i) => ({ r, i })).filter(x => !x.r.removed);
+        const on = list.filter(x => x.r.on), off = list.filter(x => !x.r.on);
+        body.innerHTML = `<div class="ed-hint">São as tarefas que se repetem na sua semana. Elas ficam recolhidas no topo do dia só para reservar o tempo. O que você mudar vale de hoje em diante.</div>` +
+          (on.length ? '' : '<div class="ed-hint">Nenhuma tarefa na rotina ainda.</div>') +
+          on.map(({ r, i }) => `
+            <div class="ed-row" data-i="${i}">
+              <div class="ed-line">
+                <input type="text" class="text-input ed-title" data-f="title" value="${escapeHtml(r.title)}" placeholder="Nome" aria-label="Nome" />
+                <select class="text-input" data-f="dur" aria-label="Duração">${durOptions(r.dur)}</select>
+                <button type="button" class="icon-btn" data-act="remove" title="Excluir de todos os dias" aria-label="Excluir ${escapeHtml(r.title)}">${X_SVG}</button>
+              </div>
+              <div class="ed-line" style="flex-wrap:wrap;">
+                <div class="ed-days">${getOrderedDows().map(d => `<button type="button" class="ed-day" data-day="${d}" aria-pressed="${r.days.includes(d)}" aria-label="${DOW_FULL[d]}">${DOW_SHORT[d][0]}</button>`).join('')}</div>
+                <select class="text-input" data-f="cat" aria-label="Categoria">${catOptions(r.cat)}</select>
+                <button type="button" class="ed-link ed-push" data-act="off" title="Continua nos dias, como cartão comum">Tirar da rotina</button>
+              </div>
+            </div>`).join('') +
+          (off.length ? `<div class="ed-sec">Fora da rotina</div>` + off.map(({ r, i }) => `
+            <div class="ed-row ed-slim" data-i="${i}"><span><b>${escapeHtml(r.title)}</b><small>${formatDurHuman(r.dur)}, ${dayNames(r.days)}</small></span>
+              <button type="button" class="ed-link" data-act="on">Pôr na rotina</button></div>`).join('') : '');
       }
+
+      document.getElementById('routineBody').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-i]'), btn = e.target.closest('button');
+        if (!row || !btn) return;
+        const r = routineDraft[Number(row.dataset.i)];
+        if (btn.dataset.day !== undefined) {
+          const d = Number(btn.dataset.day);
+          r.days = r.days.includes(d) ? r.days.filter(x => x !== d) : [...r.days, d].sort();
+          btn.setAttribute('aria-pressed', String(r.days.includes(d)));
+          return;
+        }
+        if (btn.dataset.act === 'remove') r.removed = true;
+        if (btn.dataset.act === 'off') r.on = false;
+        if (btn.dataset.act === 'on') r.on = true;
+        renderRoutineModal();
+      });
+      document.getElementById('routineBody').addEventListener('input', (e) => {
+        const f = e.target.dataset.f, row = e.target.closest('[data-i]');
+        if (!f || !row) return;
+        routineDraft[Number(row.dataset.i)][f] = f === 'dur' ? Number(e.target.value) : e.target.value;
+      });
+      document.getElementById('addRoutine').addEventListener('click', () => {
+        const cat = defaultCatId();
+        routineDraft.unshift({ key: '', title: '', dur: 30, cat, days: [1, 2, 3, 4, 5], on: true, orig: { title: '', dur: 30, cat, days: [] } });
+        renderRoutineModal();
+        document.getElementById('routineBody').scrollTop = 0;
+        document.querySelector('#routineBody .ed-title').focus();
+      });
+
+      function saveRoutine() {
+        const list = routineDraft.filter(r => r.key || (!r.removed && r.title.trim()));
+        list.forEach(r => { r.title = r.title.trim() || r.orig.title; });
+        pushUndo('editar rotina');
+        const loose = (x) => !x.projectId && !isFoundation(x);
+        const future = state.tasks.filter(t => t.fixed && !t.done && t.date && t.date >= todayIso && loose(t));
+        const startOf = (iso) => getStartOfWeek(fromISO(iso), state.settings.weekStartsOnMonday);
+        // Semanas em que a base já foi aplicada, de hoje em diante
+        const weeks = new Map([[toISO(startOf(todayIso)), startOf(todayIso)]]);
+        state.tasks.forEach(t => { if (t.fixed && t.date && t.date >= todayIso) { const s = startOf(t.date); weeks.set(toISO(s), s); } });
+        const plans = list.map(r => ({
+          r, days: r.removed ? [] : r.days,
+          base: r.key ? state.baseTemplate.filter(b => loose(b) && habitKey(b.title) === r.key) : [],
+          tasks: r.key ? future.filter(t => habitKey(t.title) === r.key) : []
+        }));
+        const gone = new Set();
+        plans.forEach(({ r, days, base, tasks }) => {
+          const o = r.orig;
+          const sample = base[0] || tasks[0];
+          const icon = sample && typeof sample.icon === 'string' ? { icon: sample.icon } : {};
+          const out = o.days.filter(d => !days.includes(d));
+          base.filter(b => out.includes(b.dow)).forEach(b => gone.add(b.id));
+          tasks.filter(t => out.includes(fromISO(t.date).getDay())).forEach(t => gone.add(t.id));
+          [...base, ...tasks].forEach(x => ['title', 'dur', 'cat'].forEach(f => { if (r[f] !== o[f]) x[f] = r[f]; }));
+          days.filter(d => !o.days.includes(d)).forEach(dow => {
+            const item = { title: r.title, dur: r.dur, cat: r.cat, start: null, essential: false, projectId: null, notes: '', ...icon };
+            state.baseTemplate.push({ id: uid('bt'), dow, ...item });
+            weeks.forEach(first => {
+              const day = Array.from({ length: 7 }, (_, i) => addDays(first, i)).find(d => d.getDay() === dow);
+              const iso = toISO(day);
+              if (iso < todayIso || state.tasks.some(t => t.date === iso && habitKey(t.title) === habitKey(r.title))) return;
+              state.tasks.push({ id: uid(), ...item, date: iso, done: false, subtasks: [], fixed: true, order: 2000 });
+            });
+          });
+        });
+        state.baseTemplate = state.baseTemplate.filter(b => !gone.has(b.id));
+        state.tasks = state.tasks.filter(t => !gone.has(t.id));
+        const known = new Set(list.map(r => r.key).filter(Boolean));
+        const kept = (state.personal.routine || []).filter(k => !known.has(k));
+        state.personal.routine = [...new Set([...kept, ...list.filter(r => r.on && !r.removed).map(r => habitKey(r.title))])].sort();
+        saveState();
+        closeModal('routineModal');
+        renderAll();
+        showToast('Rotina atualizada', true);
+      }
+      document.getElementById('saveRoutineBtn').addEventListener('click', saveRoutine);
+      document.getElementById('menuRoutine').addEventListener('click', openRoutineModal);
+
+      let tplDraft = null, tplStart = '';
+      function openTplList() {
+        moreDrop.classList.remove('open');
+        tplDraft = null;
+        renderTplModal();
+        document.getElementById('tplModal').classList.add('open');
+      }
+      function openTplEditor(preset) {
+        const byTime = (a, b) => (a.start === null) - (b.start === null) || (a.start || 0) - (b.start || 0);
+        tplDraft = preset ? { ...clone(preset), items: clone(preset.items).sort(byTime) } : { id: null, name: '', hint: '', items: [] };
+        tplStart = JSON.stringify(tplDraft);
+        renderTplModal();
+        if (!preset) document.getElementById('tplName').focus();
+      }
+      const tplItem = (t) => ({ title: t.title, cat: t.cat, dur: t.dur, start: t.start, essential: !!t.essential, projectId: t.projectId || null, notes: t.notes || '', ...(typeof t.icon === 'string' ? { icon: t.icon } : {}) });
+
+      function renderTplModal() {
+        const body = document.getElementById('tplBody'), foot = document.getElementById('tplFoot');
+        document.getElementById('tplTitle').textContent = !tplDraft ? 'Modelos de dia' : (tplDraft.id ? 'Editar modelo' : 'Novo modelo');
+        if (!tplDraft) {
+          const list = state.personal.dayPresets;
+          body.innerHTML = `<div class="ed-hint">Monte um tipo de dia uma vez e use quando quiser. Por exemplo: dia de escritório, dia de faxina ou domingo leve.</div>` +
+            list.map(p => {
+              const own = p.items.filter(it => !isFoundation(it));
+              return `<div class="ed-row ed-slim" data-id="${escapeHtml(p.id)}"><span><b>${escapeHtml(p.name)}</b><small>${own.length === 1 ? '1 tarefa' : own.length + ' tarefas'}, ${formatDurHuman(own.reduce((s, it) => s + it.dur, 0))}</small></span>
+                <button type="button" class="ed-link" data-act="copy" title="Criar outro a partir deste">Duplicar</button>
+                <button type="button" class="ed-link" data-act="edit">Editar</button>
+                <button type="button" class="btn btn-soft" data-act="use">Usar</button></div>`;
+            }).join('') + (list.length ? '' : '<div class="ed-hint">Você ainda não tem modelos.</div>');
+          foot.innerHTML = '<span></span><button type="button" class="btn btn-primary" data-act="new">+ Novo modelo</button>';
+          return;
+        }
+        const days = getVisibleWeekDates().filter(d => state.tasks.some(t => t.date === toISO(d)));
+        body.innerHTML = `
+          <div class="field"><label for="tplName">Nome</label><input type="text" id="tplName" class="text-input" value="${escapeHtml(tplDraft.name)}" placeholder="Ex.: Dia no escritório" autocomplete="off" /></div>
+          <div class="field"><label for="tplAdd">Adicionar tarefa</label>
+            <div class="ed-line" style="flex-wrap:nowrap;"><input type="text" id="tplAdd" class="text-input ed-title" placeholder="Ex.: Academia 7h 1h" autocomplete="off" /><button type="button" class="btn btn-soft" data-act="add">Adicionar</button></div></div>
+          <div class="cap-chips" id="tplChips" hidden></div>
+          ${days.length ? `<div class="ed-line"><label class="ed-hint" for="tplFrom" style="white-space:nowrap;">Ou copie de</label><select id="tplFrom" class="text-input" style="max-width:none;"><option value="">Escolher um dia desta semana</option>${days.map(d => `<option value="${toISO(d)}">${DOW_FULL[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</option>`).join('')}</select></div>` : ''}
+          ${tplDraft.items.length ? '' : '<div class="ed-hint">Sem hora, a tarefa entra em "Do dia" e você encaixa onde quiser.</div>'}
+          ${tplDraft.items.map((it, i) => `
+            <div class="ed-row" data-i="${i}">
+              <div class="ed-line">
+                <input type="text" class="text-input ed-title" data-f="title" value="${escapeHtml(it.title)}" aria-label="Nome" />
+                <button type="button" class="icon-btn" data-act="del" title="Tirar do modelo" aria-label="Tirar ${escapeHtml(it.title)} do modelo">${X_SVG}</button>
+              </div>
+              <div class="ed-line" style="flex-wrap:wrap;">
+                <input type="time" class="text-input" data-f="start" value="${it.start === null ? '' : formatHHMM(it.start)}" aria-label="Hora, opcional" title="Vazio: entra em Do dia" />
+                <select class="text-input" data-f="dur" aria-label="Duração">${durOptions(it.dur)}</select>
+                <select class="text-input" data-f="cat" aria-label="Categoria">${catOptions(it.cat, true)}</select>
+                ${Array.isArray(it.dows) ? `<button type="button" class="ed-link ed-push" data-act="alldays" title="Toque para valer em qualquer dia">Só ${dayNames(it.dows)} ✕</button>` : ''}
+              </div>
+            </div>`).join('')}`;
+        foot.innerHTML = `${tplDraft.id ? '<button type="button" class="btn btn-danger-soft" data-act="delete">Excluir</button>' : '<span></span>'}
+          <div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline" data-act="back">Voltar</button><button type="button" class="btn btn-primary" data-act="save">Salvar</button></div>`;
+        const inp = document.getElementById('tplAdd');
+        const cap = mountCapture(inp, document.getElementById('tplChips'), 'tpl', () => ({ dayFixed: true, allowDate: false }));
+        inp._add = () => {
+          if (!inp.value.trim()) return inp.focus();
+          const got = cap.read();
+          // Tarefa que você já usa entra com a mesma categoria, ícone e duração
+          const known = [...state.baseTemplate, ...state.tasks].find(x => habitKey(x.title) === habitKey(got.title));
+          const like = known ? tplItem(known) : { cat: defaultCatId(), dur: 60, essential: false, projectId: null, notes: '' };
+          tplDraft.items.unshift({ ...like, title: got.title, dur: got.dur || like.dur, start: got.start });
+          cap.clear();
+          renderTplModal();
+          document.getElementById('tplAdd').focus();
+        };
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp._add(); } });
+      }
+
+      function leaveTplEditor(then) {
+        if (!tplDraft || JSON.stringify(tplDraft) === tplStart) return then();
+        openConfirm({ title: 'Descartar alterações?', message: 'Este modelo tem mudanças que ainda não foram salvas.', okLabel: 'Descartar', danger: true, onConfirm: then });
+      }
+      function saveTpl() {
+        const name = tplDraft.name.trim();
+        if (!name) { showToast('Dê um nome ao modelo'); return document.getElementById('tplName').focus(); }
+        const items = tplDraft.items.filter(it => it.title.trim()).map(it => ({ ...it, title: it.title.trim() }));
+        if (!items.length) { showToast('Adicione pelo menos uma tarefa'); return document.getElementById('tplAdd').focus(); }
+        pushUndo('salvar modelo de dia');
+        const at = state.personal.dayPresets.findIndex(p => p.id === tplDraft.id);
+        const done = { id: tplDraft.id || uid('dp'), name, hint: tplDraft.hint || '', items };
+        if (at >= 0) state.personal.dayPresets[at] = done; else state.personal.dayPresets.push(done);
+        saveState();
+        openTplList();
+        showToast(`Modelo "${name}" salvo`, true);
+      }
+      ['tplBody', 'tplFoot'].forEach(id => document.getElementById(id).addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act, row = btn.closest('[data-i]'), it = row && tplDraft ? tplDraft.items[Number(row.dataset.i)] : null;
+        const card = btn.closest('[data-id]'), preset = card && state.personal.dayPresets.find(p => p.id === card.dataset.id);
+        if (act === 'new') return openTplEditor(null);
+        if (act === 'edit') return openTplEditor(preset);
+        if (act === 'copy') { openTplEditor({ ...clone(preset), name: preset.name + ' (cópia)' }); tplDraft.id = null; return renderTplModal(); }
+        if (act === 'use') { closeModal('tplModal'); return openDayPresetModal(preset.id); }
+        if (act === 'add') return document.getElementById('tplAdd')._add();
+        if (act === 'del') { tplDraft.items.splice(Number(row.dataset.i), 1); return renderTplModal(); }
+        if (act === 'alldays') { delete it.dows; return renderTplModal(); }
+        if (act === 'back') return leaveTplEditor(openTplList);
+        if (act === 'save') return saveTpl();
+        if (act === 'delete') {
+          const { id: gone, name } = state.personal.dayPresets.find(p => p.id === tplDraft.id);
+          pushUndo('excluir modelo de dia');
+          state.personal.dayPresets = state.personal.dayPresets.filter(p => p.id !== gone);
+          saveState();
+          openTplList();
+          showToast(`Modelo "${name}" excluído`, true);
+        }
+      }));
+      document.getElementById('tplBody').addEventListener('input', (e) => {
+        if (!tplDraft) return;
+        if (e.target.id === 'tplName') { tplDraft.name = e.target.value; return; }
+        if (e.target.id === 'tplFrom') {
+          if (!e.target.value) return;
+          const has = new Set(tplDraft.items.map(it => habitKey(it.title) + it.start));
+          tplDraft.items.push(...state.tasks.filter(t => t.date === e.target.value).sort((a, b) => (a.start ?? 2000) - (b.start ?? 2000)).map(tplItem).filter(it => !has.has(habitKey(it.title) + it.start)));
+          return renderTplModal();
+        }
+        const f = e.target.dataset.f, row = e.target.closest('[data-i]');
+        if (!f || !row) return;
+        const it = tplDraft.items[Number(row.dataset.i)];
+        it[f] = f === 'dur' ? Number(e.target.value) : f === 'start' ? parseHHMM(e.target.value) : e.target.value;
+      });
+      document.getElementById('menuTemplates').addEventListener('click', openTplList);
 
       /* Navegação de Views & Mobile */
       function setView(v) {
@@ -7743,7 +8187,7 @@
         if (!activeDayPreset) return;
         moreDrop.classList.remove('open');
         document.getElementById('dayPresetTitle').textContent = activeDayPreset.name;
-        document.getElementById('dayPresetLabel').textContent = activeDayPreset.hint || 'Trocar a rotina deste dia';
+        document.getElementById('dayPresetLabel').textContent = activeDayPreset.hint || 'Usar em';
         const sel = document.getElementById('officeDaySelect');
         sel.innerHTML = '';
         getVisibleWeekDates().forEach(d => {
@@ -7761,36 +8205,10 @@
       document.getElementById('confirmOffice').addEventListener('click', () => {
         const iso = document.getElementById('officeDaySelect').value;
         closeModal('officeModal');
-        if (iso && activeDayPreset) applyDayPreset(activeDayPreset, iso);
+        if (iso && activeDayPreset) applyDayPreset(activeDayPreset, iso, document.getElementById('tplMode').value);
       });
-      document.getElementById('deleteDayPreset').addEventListener('click', () => {
-        const name = activeDayPreset.name;
-        pushUndo('excluir modelo de dia');
-        state.personal.dayPresets = state.personal.dayPresets.filter(p => p.id !== activeDayPreset.id);
-        saveState();
-        renderAll();
-        closeModal('officeModal');
-        showToast(`Modelo "${name}" excluído`, true);
-      });
-
-      // Salvar o dia em foco como modelo
-      document.getElementById('menuSaveDay').addEventListener('click', () => {
-        moreDrop.classList.remove('open');
-        if (!state.tasks.some(t => t.date === focusDayIso)) return showToast('O dia em foco está vazio.');
-        const d = fromISO(focusDayIso);
-        document.getElementById('presetSource').textContent = `Copia os blocos de ${DOW_FULL[d.getDay()].toLowerCase()}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}.`;
-        document.getElementById('presetName').value = '';
-        document.getElementById('presetModal').classList.add('open');
-        setTimeout(() => document.getElementById('presetName').focus(), 40);
-      });
-      document.getElementById('presetForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('presetName').value.trim();
-        if (!name) return showToast('Dê um nome ao modelo');
-        closeModal('presetModal');
-        saveDayAsPreset(name);
-      });
-      ['closePresetModal', 'cancelPreset'].forEach(id => document.getElementById(id).addEventListener('click', () => closeModal('presetModal')));
+      ['closeRoutineModal', 'cancelRoutine'].forEach(id => document.getElementById(id).addEventListener('click', () => dismissModal(document.getElementById('routineModal'))));
+      document.getElementById('closeTplModal').addEventListener('click', () => dismissModal(document.getElementById('tplModal')));
 
       // Modal Bloco / Tarefa
       document.getElementById('closeTaskModal').addEventListener('click', closeTaskModal);
@@ -8114,6 +8532,10 @@
             return openConfirm({ title: 'Descartar alterações?', message: 'Este bloco tem mudanças que ainda não foram salvas.', okLabel: 'Descartar', danger: true, onConfirm: closeTaskModal });
           }
           return closeTaskModal();
+        }
+        if (b.id === 'tplModal') return leaveTplEditor(() => { tplDraft = null; closeModal('tplModal'); });
+        if (b.id === 'routineModal' && JSON.stringify(routineDraft) !== routineStart) {
+          return openConfirm({ title: 'Descartar alterações?', message: 'As mudanças na rotina ainda não foram salvas.', okLabel: 'Descartar', danger: true, onConfirm: () => closeModal('routineModal') });
         }
         if (b.id === 'confirmModal') pendingConfirmCb = null;
         b.classList.remove('open');
