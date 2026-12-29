@@ -10,7 +10,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#DFF4EF" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="app-version" content="9.3" />
+  <meta name="app-version" content="9.4" />
   <link rel="manifest" href="manifest.webmanifest" />
   <title>Planner</title>
   <style>
@@ -2436,6 +2436,8 @@
     }
     .cselect.is-xs .cselect-chev { width: 11px; height: 11px; }
     .cselect.open .cselect-menu { display: flex; }
+    /* Na camada do topo o menu não é cortado nem deslocado pelo vidro das janelas */
+    .cselect-menu[popover] { inset: auto; margin: 0; color: var(--text-body); }
     .cselect-opt {
       width: 100%;
       padding: 7px 9px;
@@ -2994,7 +2996,7 @@
     body.ocean-bg:not(.dark-mode) .cal-corner,
     body.ocean-bg:not(.dark-mode) .hours-gutter,
     body.ocean-bg:not(.dark-mode) .allday-gutter { background: rgba(236, 250, 246, 0.62); }
-    body.ocean-bg:not(.dark-mode) .cal-bottom-tray { background: rgba(255, 255, 255, 0.42); }
+    body.ocean-bg:not(.dark-mode) .cal-bottom-tray { background: rgba(228, 246, 241, 0.92); }
     body.ocean-bg:not(.dark-mode) .tb-unsched-bubble { background: rgba(255, 255, 255, 0.4); }
     body.ocean-bg:not(.dark-mode) .day-tasks-col.is-today { background: rgba(255, 255, 255, 0.2); }
     body.ocean-bg:not(.dark-mode) .cal-day-head.is-today { background: rgba(255, 255, 255, 0.34); }
@@ -3024,8 +3026,9 @@
     .routine-bar { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     .routine-bar .routine-head { flex: 1; min-width: 0; }
     .routine-bar .icon-btn { flex-shrink: 0; width: 28px; height: 28px; color: var(--text-muted); }
-    body.no-marks .task-card.is-habit .chk { display: none; }
-    body.no-marks.touch-ui .task-card.is-habit .tc-meta, body.no-marks .task-card.is-habit .tc-meta { padding-left: 0; }
+    #btnToggleDone { margin-left: auto; height: 32px; padding: 0 11px; gap: 6px; white-space: nowrap; }
+    #btnToggleDone[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    body.dark-mode #btnToggleDone[aria-pressed="true"] { color: #06231C; }
 
     .ed-hint { font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
     .ed-sec { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--text-primary); }
@@ -3487,6 +3490,7 @@
     <div class="modal">
       <div class="modal-head">
         <div class="modal-title" id="taskModalTitle">Editar Bloco</div>
+        <button type="button" class="btn btn-outline" id="btnToggleDone" aria-pressed="false" style="display:none;"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg><span>Marcar como feito</span></button>
         <button class="icon-btn" id="closeTaskModal" title="Fechar">
           <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
         </button>
@@ -3751,7 +3755,7 @@
         <div class="sync-card">
           <div class="sync-card-row">
             <span style="font-size:12px;font-weight:700;color:var(--text-primary);">Versão do App (HTML)</span>
-            <span class="sync-badge ok" id="appVerBadge">v9.3</span>
+            <span class="sync-badge ok" id="appVerBadge">v9.4</span>
           </div>
           <div style="font-size:11px;color:var(--text-muted);line-height:1.4;" id="appVerHint">
             Verifica se há um novo index.html publicado no GitHub Pages e recarrega sem perder seus dados.
@@ -3829,7 +3833,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '9.3';
+      const APP_VERSION = '9.4';
       const STORAGE_KEY = 'planner_v6';
       const SYNC_URL_KEY = 'planner_sync_url';
 
@@ -6315,7 +6319,7 @@
         byTime.forEach(t => {
           const b = document.createElement('button');
           b.type = 'button';
-          const done = marks && t.done;
+          const done = !!t.done;
           b.className = `habit${done ? ' done' : ''}`;
           b.dataset.focusId = t.id;
           applyColorVars(b, getTaskColor(t));
@@ -6770,7 +6774,7 @@
             el.style.right = `calc(${(colInfo.cols - colInfo.col - 1) * pct}% + 2px)`;
           }
 
-          const showCheck = !isBase && !found;
+          const showCheck = !isBase;
           const timeText = is15
             ? `${formatHHMM(t.start)}–${formatHHMM(t.start + t.dur)}`
             : `${formatHHMM(t.start)} – ${formatHHMM(t.start + t.dur)}`;
@@ -6778,7 +6782,7 @@
           el.innerHTML = `
             ${t.dur >= 45 ? '<div class="resize-handle-top" title="Ajustar início"></div>' : ''}
             <div class="tb-row">
-              ${showCheck ? `<button class="chk ${t.done ? 'checked' : ''}">${CHECK_SVG}</button>` : ''}
+              ${showCheck ? `<button class="chk ${t.done ? 'checked' : ''}" title="Concluir" aria-label="Marcar ${escapeHtml(t.title)} como feito">${CHECK_SVG}</button>` : ''}
               <div class="tb-content">
                 <div class="tb-title-line">${getBlockIconHtml(t)}<div class="tb-title">${escapeHtml(t.title)}</div></div>
                 <div class="tb-time">${timeText}</div>
@@ -7212,7 +7216,7 @@
           card.className = 'cfg-card';
           const opts = [
             ['showRoutine', 'Rotina recolhida', 'Junta as tarefas que se repetem no topo de cada dia. Desligada, elas aparecem como cartões comuns.'],
-            ['markRoutine', 'Marcar a rotina como feita', 'Um toque no ícone marca. Desligado, a rotina só reserva o tempo e o toque abre a tarefa.'],
+            ['markRoutine', 'Marcar a rotina com um toque', 'Um toque no ícone já marca. Desligado, o toque abre a tarefa, e lá você marca se quiser.'],
             ['showNow', 'Agora e Depois', 'Mostra o que está acontecendo e o que vem em seguida.'],
             ['showOverdue', 'Aviso de pendências', 'Mostra no topo quantas tarefas de dias anteriores ficaram sem marcar.']
           ];
@@ -7326,6 +7330,11 @@
       }
 
       function positionCustomSelectMenu(btn, menu) {
+        if (menu.showPopover) {
+          menu.setAttribute('popover', 'manual');
+          if (menu.matches(':popover-open')) menu.hidePopover();
+          menu.showPopover();
+        }
         const r = btn.getBoundingClientRect();
         const menuW = Math.max(r.width, 156);
         const left = Math.min(window.innerWidth - menuW - 8, Math.max(8, r.left));
@@ -7341,6 +7350,15 @@
         } else {
           menu.style.top = (r.bottom + 5) + 'px';
           menu.style.maxHeight = Math.min(220, Math.max(120, spaceBelow - 8)) + 'px';
+        }
+        // Navegador sem popover: desconta o deslocamento causado pelo vidro da janela
+        const m = menu.getBoundingClientRect();
+        const dx = m.left - left;
+        const dy = menu.style.top ? m.top - parseFloat(menu.style.top) : m.bottom - (r.top - 5);
+        if (Math.abs(dx) > 1) menu.style.left = (left - dx) + 'px';
+        if (Math.abs(dy) > 1) {
+          if (menu.style.top) menu.style.top = (parseFloat(menu.style.top) - dy) + 'px';
+          else menu.style.bottom = (parseFloat(menu.style.bottom) + dy) + 'px';
         }
       }
 
@@ -7525,14 +7543,22 @@
         document.getElementById('btnDuplicateTask').style.display = 'none';
         document.getElementById('btnToDump').style.display = 'none';
         document.getElementById('btnToLater').style.display = 'none';
+        syncDoneButton(null);
         syncAllModalCustomSelects();
         document.getElementById('taskModal').classList.add('open');
         taskFormStart = taskFormValue();
         setTimeout(() => document.getElementById('mTitle').focus(), 40);
       }
 
-      // Para avisar antes de descartar um bloco editado
-      let taskFormStart = '';
+      function syncDoneButton(item) {
+        const b = document.getElementById('btnToggleDone');
+        b.style.display = item ? 'inline-flex' : 'none';
+        b.setAttribute('aria-pressed', String(!!(item && item.done)));
+        b.querySelector('span').textContent = item && item.done ? 'Feito' : 'Marcar como feito';
+        b.title = item && item.done ? 'Toque para desmarcar' : 'Marca como feito e salva';
+      }
+
+      // Para avisar antes de descartar um bloco editado      let taskFormStart = '';
       function taskFormValue() {
         return ['mTitle', 'mCat', 'mProj', 'mDate', 'mDay', 'mTime', 'mDur', 'mNotes'].map(id => document.getElementById(id).value).join('\u0001') + selectedModalIcon;
       }
@@ -7558,6 +7584,7 @@
         document.getElementById('btnDuplicateTask').style.display = 'inline-flex';
         document.getElementById('btnToDump').style.display = (!isBase && !isFoundation(item) && (item.date || item.later)) ? 'inline-flex' : 'none';
         document.getElementById('btnToLater').style.display = (!isBase && !isFoundation(item) && !item.later) ? 'inline-flex' : 'none';
+        syncDoneButton(isBase ? null : item);
         syncAllModalCustomSelects();
         document.getElementById('taskModal').classList.add('open');
         taskFormStart = taskFormValue();
@@ -7712,7 +7739,7 @@
         const seen = new Set(groups.keys());
         const dowOf = new Map(week.map(d => [toISO(d), d.getDay()]));
         // O que está fixo só nesta semana também pode ser editado aqui
-        state.tasks.forEach(t => { if (t.fixed && dowOf.has(t.date) && !seen.has(habitKey(t.title))) add(t, dowOf.get(t.date)); });
+        state.tasks.forEach(t => { if (t.fixed && !t.done && t.date >= todayIso && dowOf.has(t.date) && !seen.has(habitKey(t.title))) add(t, dowOf.get(t.date)); });
         routineDraft = [...groups.values()].map(g => {
           g.days.sort();
           return { ...g, orig: { title: g.title, dur: g.dur, cat: g.cat, days: g.days.slice() } };
@@ -7727,7 +7754,7 @@
         const body = document.getElementById('routineBody');
         const list = routineDraft.map((r, i) => ({ r, i })).filter(x => !x.r.removed);
         const on = list.filter(x => x.r.on), off = list.filter(x => !x.r.on);
-        body.innerHTML = `<div class="ed-hint">São as tarefas que se repetem na sua semana. Elas ficam recolhidas no topo do dia só para reservar o tempo. O que você mudar vale de hoje em diante.</div>` +
+        body.innerHTML = `<div class="ed-hint">São as tarefas que se repetem na sua semana. Elas ficam recolhidas no topo do dia só para reservar o tempo. O que você mudar vale de hoje em diante. Excluir tira a tarefa da Semana Base e dos dias em que ela não foi feita, a partir desta semana.</div>` +
           (on.length ? '' : '<div class="ed-hint">Nenhuma tarefa na rotina ainda.</div>') +
           on.map(({ r, i }) => `
             <div class="ed-row" data-i="${i}">
@@ -7744,7 +7771,8 @@
             </div>`).join('') +
           (off.length ? `<div class="ed-sec">Fora da rotina</div>` + off.map(({ r, i }) => `
             <div class="ed-row ed-slim" data-i="${i}"><span><b>${escapeHtml(r.title)}</b><small>${formatDurHuman(r.dur)}, ${dayNames(r.days)}</small></span>
-              <button type="button" class="ed-link" data-act="on">Pôr na rotina</button></div>`).join('') : '');
+              <button type="button" class="ed-link" data-act="on">Pôr na rotina</button>
+              <button type="button" class="icon-btn" data-act="remove" title="Excluir de todos os dias" aria-label="Excluir ${escapeHtml(r.title)}">${X_SVG}</button></div>`).join('') : '');
       }
 
       document.getElementById('routineBody').addEventListener('click', (e) => {
@@ -7795,8 +7823,14 @@
           const o = r.orig;
           const sample = base[0] || tasks[0];
           const icon = sample && typeof sample.icon === 'string' ? { icon: sample.icon } : {};
-          const out = o.days.filter(d => !days.includes(d));
-          base.filter(b => out.includes(b.dow)).forEach(b => gone.add(b.id));
+          if (r.removed) {
+            // Excluir apaga também cópias movidas para outro dia e as não feitas desta semana
+            const from = toISO(startOf(todayIso));
+            base.forEach(b => gone.add(b.id));
+            if (r.key) state.tasks.forEach(t => { if (t.fixed && !t.done && t.date && t.date >= from && loose(t) && habitKey(t.title) === r.key) gone.add(t.id); });
+            return;
+          }
+          const out = o.days.filter(d => !days.includes(d));          base.filter(b => out.includes(b.dow)).forEach(b => gone.add(b.id));
           tasks.filter(t => out.includes(fromISO(t.date).getDay())).forEach(t => gone.add(t.id));
           [...base, ...tasks].forEach(x => ['title', 'dur', 'cat'].forEach(f => { if (r[f] !== o[f]) x[f] = r[f]; }));
           days.filter(d => !o.days.includes(d)).forEach(dow => {
@@ -8214,8 +8248,19 @@
       document.getElementById('closeTaskModal').addEventListener('click', closeTaskModal);
       document.getElementById('btnCancelTask').addEventListener('click', closeTaskModal);
 
-      document.getElementById('btnSaveTask').addEventListener('click', () => {
-        if (!editingTarget) return;
+      // Marca (ou desmarca) e salva o bloco num passo só, com um único desfazer
+      let doneOnSave = null;
+      document.getElementById('btnToggleDone').addEventListener('click', () => {
+        const t = editingTarget && !editingTarget.isBase && state.tasks.find(x => x.id === editingTarget.id);
+        if (!t) return;
+        const next = !t.done;
+        doneOnSave = next;
+        document.getElementById('btnSaveTask').click();
+        doneOnSave = null;
+        if (!editingTarget) showToast(`${t.title}: ${next ? 'feito' : 'desmarcado'}`, true);
+      });
+
+      document.getElementById('btnSaveTask').addEventListener('click', () => {        if (!editingTarget) return;
         const catId = document.getElementById('mCat').value;
         let title = document.getElementById('mTitle').value.trim();
         if (!title) {
@@ -8266,6 +8311,7 @@
               if (t.date !== payload.date) delete t.dismissed;
               if (payload.start !== null && (payload.start !== t.start || payload.date !== t.date)) t.order = payload.start;
               Object.assign(t, payload);
+              if (doneOnSave !== null) t.done = doneOnSave;
             }
           } else {
             state.tasks.push({ id: uid(), done: false, fixed: false, essential: false, subtasks: [], order: startNum !== null ? startNum : Date.now(), ...payload });
