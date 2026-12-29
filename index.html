@@ -10,7 +10,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#DFF4EF" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="app-version" content="8.4" />
+  <meta name="app-version" content="8.6" />
   <title>Planner</title>
   <style>
     :root {
@@ -282,12 +282,7 @@
     }
     .overdue-pill.show { display: inline-flex; }
     .overdue-pill:hover { background: #FDECD2; }
-    .overdue-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #D48A1C;
-    }
+
 
     .btn-ghost-sm {
       height: 26px;
@@ -349,41 +344,7 @@
     .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
     .btn-danger-soft:hover { background: #F9DADA; }
 
-    .split-btn {
-      display: inline-flex;
-      align-items: center;
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      border: 1px solid #BCE2D3;
-      background: var(--accent-soft);
-    }
-    .split-btn button {
-      height: 28px;
-      padding: 0 9px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .split-btn button:hover { background: #CBECE0; }
-    .split-btn .split-sep { width: 1px; height: 16px; background: #B5DFCE; }
 
-    .pill-status {
-      display: none;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 650;
-      padding: 3px 8px;
-      border-radius: 99px;
-      background: #FCECEC;
-      color: #963232;
-      border: 1px solid #EBB5B5;
-      white-space: nowrap;
-    }
-    .pill-status.show { display: inline-flex; }
 
     .sync-pill {
       height: 28px;
@@ -679,18 +640,7 @@
       box-shadow: 0 0 0 3px var(--accent-ring);
     }
 
-    .select-xs {
-      height: 26px;
-      padding: 0 6px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg-panel);
-      font-size: 11px;
-      font-weight: 550;
-      color: var(--text-muted);
-      outline: none;
-      min-width: 0;
-    }
+
 
     .cat-filters {
       display: flex;
@@ -821,14 +771,7 @@
       white-space: nowrap;
     }
 
-    body.minimal-mode .task-card:not(.is-essential),
-    body.minimal-mode .time-block:not(.is-essential):not(.is-foundation) {
-      opacity: 0.20;
-      filter: grayscale(0.55);
-    }
-    body.minimal-mode .time-block.is-essential {
-      box-shadow: 0 0 0 1.5px var(--accent), var(--shadow-xs);
-    }
+
 
     .drop-line-indicator {
       height: 2.5px;
@@ -1010,7 +953,7 @@
 
     /* === VISÃO 2: CALENDÁRIO SEMANAL (e Editor Visual da Semana Base) === */
     .cal-scroll { flex: 1; overflow: auto; background: var(--bg-panel); }
-    .cal-inner { min-width: 780px; display: flex; flex-direction: column; }
+    .cal-inner { width: max-content; min-width: 100%; display: flex; flex-direction: column; }
 
     .cal-sticky-top {
       position: sticky;
@@ -1022,7 +965,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .cal-days-row { display: grid; grid-template-columns: 50px repeat(7, minmax(100px, 1fr)); }
+    .cal-days-row { display: grid; grid-template-columns: 50px repeat(7, minmax(136px, 1fr)); }
 
     .cal-corner {
       border-right: 1px solid var(--border-soft);
@@ -1086,7 +1029,7 @@
       border-top: 1px solid var(--border);
       box-shadow: 0 -4px 16px rgba(23, 63, 52, 0.06);
       display: grid;
-      grid-template-columns: 50px repeat(7, minmax(100px, 1fr));
+      grid-template-columns: 50px repeat(7, minmax(136px, 1fr));
     }
     .cal-bottom-tray.hidden-tray { display: none; }
     .cal-bottom-tray.collapsed .allday-cell {
@@ -1178,7 +1121,7 @@
     /* Grade horária 05:00 -> 00:00 */
     .timeline-grid {
       display: grid;
-      grid-template-columns: 50px repeat(7, minmax(100px, 1fr));
+      grid-template-columns: 50px repeat(7, minmax(136px, 1fr));
       position: relative;
       height: calc(19 * var(--hour-h));
       background: var(--bg-panel);
@@ -1188,8 +1131,11 @@
       border-right: 1px solid var(--border);
       position: sticky;
       left: 0;
-      background: rgba(255, 255, 255, 0.97);
-      z-index: 15;
+      background: rgba(247, 252, 250, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 2px 0 8px rgba(15, 62, 56, 0.06);
+      z-index: 22;
     }
     .hour-lbl {
       position: absolute;
@@ -1736,21 +1682,7 @@
     .field label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 550;
-      cursor: pointer;
-    }
 
-    .subtask-list { display: flex; flex-direction: column; gap: 5px; }
-    .subtask-row { display: flex; align-items: center; gap: 7px; padding: 5px 7px; background: var(--bg-subtle); border-radius: 7px; font-size: 12.5px; }
 
     .cfg-card {
       background: var(--bg-subtle);
@@ -1837,7 +1769,6 @@
       .btn-ghost-sm { padding: 0 6px; font-size: 11px; }
       .seg-btn { padding: 0 9px; font-size: 12px; gap: 4px; }
       .day-tasks-col { flex: 1 0 198px; }
-      .cal-inner { min-width: 680px; }
     }
     @media (max-width: 1020px) {
       :root { --left-w: 224px; --right-w: 232px; }
@@ -1880,25 +1811,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Quick chips no modal (agendamento 1 toque p/ iPhone) */
-    .quick-chips {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-top: 2px;
-    }
-    .q-chip {
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .q-chip:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--text-primary); }
+
 
     /* Lista de pendências de dias anteriores */
     .overdue-list {
@@ -1977,36 +1890,7 @@
       min-width: 0;
     }
 
-    /* Blocos pré-definidos & Seletor de Pictograma no Modal */
-    .preset-strip {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      overflow-x: auto;
-      padding: 2px 1px 4px;
-      scrollbar-width: none;
-    }
-    .preset-strip::-webkit-scrollbar { display: none; }
-    .preset-pill {
-      height: 27px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text-body);
-      font-size: 11.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .preset-pill:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
+
 
     .icon-picker-grid {
       display: flex;
@@ -2057,7 +1941,6 @@
       .center-pane.mob-hidden { display: none; }
       .mobile-nav { display: block; }
       .day-tasks-col { flex: 0 0 84vw; max-width: 320px; }
-      .cal-inner { min-width: 820px; }
       .toast { bottom: calc(var(--mob-nav-h) + 14px + env(safe-area-inset-bottom)); }
     }
 
@@ -2138,7 +2021,9 @@
     }
     body.ocean-bg .cal-corner,
     body.ocean-bg .hours-gutter {
-      background: rgba(255, 255, 255, 0.56);
+      background: rgba(244, 252, 249, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
     body.ocean-bg .day-tasks-col.is-today {
       background: rgba(223, 245, 238, 0.36);
@@ -2152,7 +2037,10 @@
       -webkit-backdrop-filter: blur(18px);
     }
     body.ocean-bg .allday-gutter {
-      background: rgba(246, 253, 250, 0.86);
+      background: rgba(244, 252, 249, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 2px 0 8px rgba(15, 62, 56, 0.06);
     }
     body.ocean-bg .tb-unsched-wrap {
       background: transparent;
@@ -2288,7 +2176,8 @@
     }
     body.dark-mode .cal-corner,
     body.dark-mode .hours-gutter {
-      background: rgba(10, 24, 26, 0.74);
+      background: rgba(11, 27, 29, 0.96);
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.28);
     }
     body.dark-mode .day-tasks-col.is-today {
       background: rgba(54, 194, 160, 0.08);
@@ -2301,7 +2190,8 @@
       border-top-color: rgba(145, 224, 208, 0.14);
     }
     body.dark-mode .allday-gutter {
-      background: rgba(10, 25, 27, 0.92);
+      background: rgba(11, 27, 29, 0.96);
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.28);
     }
     body.dark-mode .tb-unsched-bubble {
       background: rgba(14, 34, 36, 0.84);
@@ -2334,7 +2224,6 @@
     }
 
     body.dark-mode .text-input,
-    body.dark-mode .select-xs,
     body.dark-mode .dtc-capsule,
     body.dark-mode .dump-capsule,
     body.dark-mode .tb-unsched-add,
@@ -2347,8 +2236,6 @@
     }
 
     body.dark-mode .btn-outline,
-    body.dark-mode .q-chip,
-    body.dark-mode .preset-pill,
     body.dark-mode .ico-opt,
     body.dark-mode .f-chip {
       background: rgba(18, 40, 42, 0.72);
@@ -2458,7 +2345,7 @@
     /* ========================================
        POLIMENTO MODAL ELLIE + CUSTOM SELECT GLASS + LINHAS DE CORTE (v8.2)
        ======================================== */
-    select.text-input, select.select-xs {
+    select.text-input {
       appearance: none;
       -webkit-appearance: none;
       padding-right: 26px;
@@ -2517,24 +2404,29 @@
     .cselect.open .cselect-chev { transform: rotate(180deg); color: var(--accent); }
 
     .cselect-menu {
-      position: absolute;
-      top: calc(100% + 5px);
-      left: 0;
-      right: 0;
-      max-height: 210px;
+      position: fixed;
+      max-height: 220px;
       overflow-y: auto;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(22px) saturate(150%);
       -webkit-backdrop-filter: blur(22px) saturate(150%);
       border: 1px solid rgba(220, 234, 227, 0.95);
       border-radius: 14px;
-      box-shadow: 0 14px 34px rgba(15, 52, 46, 0.18);
+      box-shadow: 0 14px 34px rgba(15, 52, 46, 0.20);
       padding: 5px;
       display: none;
       flex-direction: column;
       gap: 2px;
-      z-index: 280;
+      z-index: 360;
     }
+    .cselect.is-xs .cselect-btn {
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 8px;
+      font-size: 11px;
+      gap: 4px;
+    }
+    .cselect.is-xs .cselect-chev { width: 11px; height: 11px; }
     .cselect.open .cselect-menu { display: flex; }
     .cselect-opt {
       width: 100%;
@@ -2593,6 +2485,10 @@
       color: var(--text-muted);
       font-size: 11.5px;
       font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -2603,18 +2499,7 @@
       color: var(--accent-hover);
     }
 
-    .subtask-toggle-btn {
-      align-self: flex-start;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 650;
-      color: var(--text-muted);
-    }
-    .subtask-toggle-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
 
     /* Etiqueta discreta nas linhas de corte (Almoço, Expediente, Desacelerar) */
     .guard-line.guard-lunch {
@@ -2788,6 +2673,64 @@
     body.dark-mode .half-line { border-top-color: rgba(145, 224, 208, 0.13); }
     body.dark-mode .qtr-line  { border-top-color: rgba(145, 224, 208, 0.06); }
 
+    /* Native Picker Wrap (Data em 1 linha + Relógio roll nativo no iPad/iPhone) (v8.5) */
+    .native-picker-wrap {
+      position: relative;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .native-picker-wrap:hover { background: rgba(255, 255, 255, 0.92); border-color: var(--border-strong); }
+    .native-picker-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+      background: var(--bg-panel);
+    }
+    .native-picker-label {
+      font-size: 12.5px;
+      font-weight: 550;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .native-picker-label.is-placeholder { color: var(--text-faint); font-weight: 500; }
+    .native-picker-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+    .ico-opt.is-none {
+      width: auto;
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    body.dark-mode .native-picker-wrap {
+      background: rgba(8, 22, 24, 0.68);
+      border-color: rgba(145, 224, 208, 0.16);
+      color: #E9F6F3;
+    }
+    body.dark-mode .native-picker-wrap:hover {
+      background: rgba(18, 42, 44, 0.88);
+    }
+
   </style>
 </head>
 <body>
@@ -2814,7 +2757,6 @@
           <button class="btn-ghost-sm" id="btnGoToday">Hoje</button>
         </div>
 
-        <span class="pill-status" id="minimalPill">Mínima</span>
         <button class="overdue-pill" id="overduePill" title="Ver pendências de dias anteriores">
           <svg class="ico ico-sm" viewBox="0 0 24 24" style="width:13px;height:13px;"><circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15 13.8"/></svg>
           <span id="overduePillText">0</span>
@@ -2897,13 +2839,6 @@
                 Dia c/ Naruto (academia 13h)
               </span>
             </button>
-            <button class="dd-item" id="menuMinimal">
-              <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
-                Semana Mínima
-              </span>
-              <span class="dd-badge" id="tagMinimal">OFF</span>
-            </button>
             <button class="dd-item" id="menuDarkMode">
               <span class="dd-left">
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>
@@ -2954,7 +2889,7 @@
     <div class="base-editor-bar" id="baseEditorBar">
       <div class="beb-left">
         <span class="beb-badge">MODELO</span>
-        <span>Editando Semana Base — arraste, redimensione ou clique para ajustar Sono, Trabalho, Almoço e Rotina</span>
+        <span>Editando Semana Base — arraste, redimensione ou solte hábitos flexíveis em Do dia</span>
       </div>
       <div class="beb-actions">
         <button class="btn btn-outline" id="btnResetBaseTemplate">Restaurar padrão</button>
@@ -2996,8 +2931,9 @@
             </button>
           </div>
           <div class="dump-extra">
-            <select id="dumpCat" class="select-xs" style="flex:1;"></select>
-            <select id="dumpDur" class="select-xs" style="width:62px;">
+            <select id="dumpCat" style="display:none;"></select>
+            <div class="cselect is-xs" id="csDumpCat" style="flex:1;min-width:0;"></div>
+            <select id="dumpDur" style="display:none;">
               <option value="15">0:15</option>
               <option value="30">0:30</option>
               <option value="45">0:45</option>
@@ -3006,7 +2942,9 @@
               <option value="120">2:00</option>
               <option value="150">2:30</option>
             </select>
-            <select id="dumpProj" class="select-xs" style="flex:1;"></select>
+            <div class="cselect is-xs" id="csDumpDur" style="width:64px;flex-shrink:0;"></div>
+            <select id="dumpProj" style="display:none;"></select>
+            <div class="cselect is-xs" id="csDumpProj" style="flex:1;min-width:0;"></div>
           </div>
         </form>
 
@@ -3158,43 +3096,11 @@
       <div class="modal-body">
         <input type="text" id="mTitle" class="modal-title-input" placeholder="Nome do bloco ou tarefa..." />
 
-        <div class="preset-strip" id="mPresets" title="Preencher rapidamente com um bloco pré-definido"></div>
-
-        <div class="icon-picker-grid" id="mIconPicker" title="Pictograma opcional"></div>
-
         <div class="grid-2">
           <div class="field">
-            <label>Categoria</label>
-            <select id="mCat" style="display:none;"></select>
-            <div class="cselect" id="csCat"></div>
+            <label>Bloco pré-definido</label>
+            <div class="cselect" id="csPreset"></div>
           </div>
-          <div class="field">
-            <label>Projeto</label>
-            <select id="mProj" style="display:none;"></select>
-            <div class="cselect" id="csProj"></div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label id="mDayLabel">Data</label>
-            <select id="mDay" class="text-input" style="display:none;"></select>
-            <div class="inline-field-pair" id="mDatePair">
-              <input type="date" id="mDate" class="text-input" style="height:34px;" />
-              <button type="button" class="pill-clear-btn" id="btnSetDumpDate" title="Sem data (enviar para o Brain Dump)">Dump</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Início</label>
-            <div class="inline-field-pair">
-              <div class="cselect" id="csStart"></div>
-              <button type="button" class="pill-clear-btn" id="btnSetNoTime" title="Deixar flexível no dia (sem horário fixo)">Do dia</button>
-            </div>
-            <select id="mStart" style="display:none;"></select>
-          </div>
-        </div>
-
-        <div class="grid-2">
           <div class="field">
             <label>Duração</label>
             <select id="mDur" style="display:none;">
@@ -3216,31 +3122,55 @@
             </select>
             <div class="cselect" id="csDur"></div>
           </div>
+        </div>
+
+        <div class="field">
+          <label>Pictograma</label>
+          <div class="icon-picker-grid" id="mIconPicker"></div>
+        </div>
+
+        <div class="grid-2">
           <div class="field">
-            <label>Prioridade</label>
-            <label class="toggle-row" style="height:34px;padding:0 10px;border-radius:11px;">
-              <span style="font-size:12px;">Semana Mínima</span>
-              <input type="checkbox" id="mEssential" style="accent-color:var(--accent);" />
-            </label>
+            <label>Categoria</label>
+            <select id="mCat" style="display:none;"></select>
+            <div class="cselect" id="csCat"></div>
+          </div>
+          <div class="field">
+            <label>Projeto</label>
+            <select id="mProj" style="display:none;"></select>
+            <div class="cselect" id="csProj"></div>
           </div>
         </div>
 
-        <div class="field" id="mSubtasksWrap">
-          <button type="button" class="subtask-toggle-btn" id="btnToggleSubtasks">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span id="subtasksToggleLabel">Subtarefas</span>
-          </button>
-          <div id="mSubtasksField" style="display:none;flex-direction:column;gap:6px;">
-            <div class="subtask-list" id="mSubtasks"></div>
-            <div class="input-row">
-              <input type="text" id="mSubInput" class="text-input" placeholder="+ Novo passo" />
-              <button type="button" class="btn btn-outline" id="btnAddSub" style="height:31px;">+</button>
+        <div class="grid-2">
+          <div class="field">
+            <label id="mDayLabel">Data</label>
+            <select id="mDay" style="display:none;"></select>
+            <div class="cselect" id="csDay" style="display:none;"></div>
+            <div class="inline-field-pair" id="mDatePair">
+              <div class="native-picker-wrap" id="mDateWrap">
+                <span class="native-picker-label" id="mDateDisplay">Sem data</span>
+                <svg class="ico ico-sm cselect-chev" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><line x1="3.5" y1="10" x2="20.5" y2="10"/></svg>
+                <input type="date" id="mDate" class="native-picker-input" />
+              </div>
+              <button type="button" class="pill-clear-btn" id="btnSetDumpDate" style="width:34px;padding:0;" title="Limpar data (enviar ao Brain Dump)"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Início</label>
+            <div class="inline-field-pair">
+              <div class="native-picker-wrap" id="mTimeWrap">
+                <span class="native-picker-label" id="mTimeDisplay">Do dia</span>
+                <svg class="ico ico-sm cselect-chev" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15 13.8"/></svg>
+                <input type="time" id="mTime" class="native-picker-input" step="900" />
+              </div>
+              <button type="button" class="pill-clear-btn" id="btnSetNoTime" title="Deixar flexível no dia (sem horário fixo)">Do dia</button>
             </div>
           </div>
         </div>
 
         <div class="field">
-          <textarea id="mNotes" class="text-input" placeholder="Notas..." style="height:54px;padding:8px 10px;resize:vertical;border-radius:11px;"></textarea>
+          <textarea id="mNotes" class="text-input" placeholder="Notas..." style="height:56px;padding:8px 10px;resize:vertical;border-radius:11px;"></textarea>
         </div>
       </div>
       <div class="modal-foot">
@@ -3275,7 +3205,8 @@
         <div class="grid-2">
           <div class="field">
             <label>Categoria</label>
-            <select id="pCat" class="text-input"></select>
+            <select id="pCat" style="display:none;"></select>
+            <div class="cselect" id="csProjCat"></div>
           </div>
           <div class="field">
             <label>Horizonte / Tag</label>
@@ -3334,7 +3265,8 @@
       <div class="modal-body">
         <div class="field">
           <label id="dayPresetLabel">Aplicar logística presencial em</label>
-          <select id="officeDaySelect" class="text-input"></select>
+          <select id="officeDaySelect" style="display:none;"></select>
+          <div class="cselect" id="csOfficeDay"></div>
         </div>
       </div>
       <div class="modal-foot">
@@ -3376,7 +3308,7 @@
         <div class="sync-card">
           <div class="sync-card-row">
             <span style="font-size:12px;font-weight:700;color:var(--text-primary);">Versão do App (HTML)</span>
-            <span class="sync-badge ok" id="appVerBadge">v8.4 · Em dia</span>
+            <span class="sync-badge ok" id="appVerBadge">v8.6 · Em dia</span>
           </div>
           <div style="font-size:11px;color:var(--text-muted);line-height:1.4;" id="appVerHint">
             Verifica se há um novo index.html publicado no GitHub Pages e recarrega sem perder seus dados.
@@ -3450,7 +3382,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '8.4';
+      const APP_VERSION = '8.6';
       const STORAGE_KEY = 'planner_v6';
       const SYNC_URL_KEY = 'planner_sync_url';
       const START_HOUR = 5;
@@ -3919,7 +3851,6 @@
       let editingTarget = null; // { isBase: boolean, id: string|null }
       let editingProjId = null;
       let projPickerCtrl = null;
-      let tempSubtasks = [];
       let selectedModalIcon = '';
       let suppressClickUntil = 0;
 
@@ -3930,7 +3861,6 @@
             const p = JSON.parse(raw);
             p.settings = Object.assign({
               weekStartsOnMonday: true,
-              minimalMode: false,
               snapMinutes: 15,
               hourHeight: 76,
               guardLunchOn: true,
@@ -3975,7 +3905,6 @@
         return {
           settings: {
             weekStartsOnMonday: true,
-            minimalMode: false,
             snapMinutes: 15,
             hourHeight: 76,
             guardLunchOn: true,
@@ -4114,11 +4043,6 @@
       function isFoundation(t) {
         const role = getCategory(t.cat).role;
         return role === 'sleep' || role === 'work';
-      }
-
-      function isEssential(t) {
-        const cat = getCategory(t.cat);
-        return !!(t.essential || cat.isEssentialDefault);
       }
 
       function getOrderedDows() {
@@ -4710,11 +4634,7 @@
       function renderAll() {
         applyThemeVisuals();
         document.documentElement.style.setProperty('--hour-h', getHourPx() + 'px');
-        document.body.classList.toggle('minimal-mode', !!state.settings.minimalMode);
         document.body.classList.toggle('editing-base', isEditingBase);
-        document.getElementById('minimalPill').classList.toggle('show', !!state.settings.minimalMode);
-        document.getElementById('tagMinimal').textContent = state.settings.minimalMode ? 'ON' : 'OFF';
-        document.getElementById('tagMinimal').classList.toggle('on', !!state.settings.minimalMode);
 
         document.getElementById('leftPane').classList.toggle('collapsed', !state.settings.leftOpen);
         document.getElementById('rightPane').classList.toggle('collapsed', !state.settings.rightOpen);
@@ -4803,6 +4723,7 @@
               pushUndo('enviar ao Brain Dump');
               t.date = null;
               t.start = null;
+              t.later = false;
               saveState();
               renderAll();
               openOverdueModal();
@@ -4832,6 +4753,16 @@
           state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
         if (curProj && state.projects.some(p => p.id === curProj)) dumpProj.value = curProj;
 
+        renderCustomSelect('csDumpCat', 'dumpCat', (val) => {
+          const c = state.categories.find(x => x.id === val);
+          return c ? c.color : '';
+        });
+        renderCustomSelect('csDumpDur', 'dumpDur');
+        renderCustomSelect('csDumpProj', 'dumpProj', (val) => {
+          const p = getProject(val);
+          return p ? (p.color || getCategory(p.cat).color) : '';
+        });
+
         const filterWrap = document.getElementById('catFilters');
         if (dumpFilter !== 'all' && !taskCats.some(c => c.id === dumpFilter)) dumpFilter = 'all';
         filterWrap.innerHTML = `<button class="f-chip ${dumpFilter === 'all' ? 'active' : ''}" data-cat="all">Todas</button>` +
@@ -4854,7 +4785,7 @@
         const cat = getCategory(t.cat);
         const proj = getProject(t.projectId);
         const card = document.createElement('div');
-        card.className = `task-card${t.done ? ' done' : ''}${isEssential(t) ? ' is-essential' : ''}`;
+        card.className = `task-card${t.done ? ' done' : ''}`;
         card.dataset.taskId = t.id;
         applyColorVars(card, getTaskColor(t));
 
@@ -4862,9 +4793,6 @@
         meta.push(`<span class="tc-meta-item"><span class="dot" style="background:${cat.color};"></span>${escapeHtml(cat.name)}</span>`);
         if (context !== 'dump' && t.start !== null) meta.push(`<span class="tc-meta-item">${formatHHMM(t.start)}</span>`);
         if (proj) meta.push(`<span class="tc-proj-pill" title="${escapeHtml(proj.name)}">${escapeHtml(proj.name)}</span>`);
-        if (t.subtasks && t.subtasks.length) {
-          meta.push(`<span class="tc-meta-item">${t.subtasks.filter(s => s.done).length}/${t.subtasks.length}</span>`);
-        }
 
         card.innerHTML = `
           <div class="tc-top">
@@ -5357,7 +5285,7 @@
           const is15 = t.dur <= 20;
           const is30 = !is15 && t.dur <= 35;
           const el = document.createElement('div');
-          el.className = `time-block${t.done ? ' done' : ''}${isEssential(t) ? ' is-essential' : ''}${found ? ' is-foundation' : ''}${is15 ? ' is-15m' : ''}${is30 ? ' is-30m' : ''}`;
+          el.className = `time-block${t.done ? ' done' : ''}${found ? ' is-foundation' : ''}${is15 ? ' is-15m' : ''}${is30 ? ' is-30m' : ''}`;
           applyColorVars(el, getTaskColor(t));
 
           const topPx = ((t.start - START_HOUR * 60) / 60) * hourPx + 1;
@@ -5723,10 +5651,6 @@
                 <button type="button" class="color-trigger" style="background:${cat.color};" title="Abrir espectro de cor"></button>
                 <input type="text" class="text-input" value="${escapeHtml(cat.name)}" placeholder="Nome" />
                 ${roleLabel ? `<span class="role-badge">${roleLabel}</span>` : `
-                  <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted);white-space:nowrap;">
-                    <input type="checkbox" data-ess ${cat.isEssentialDefault ? 'checked' : ''} style="accent-color:var(--accent);" />
-                    Mínima
-                  </label>
                   <button class="icon-btn" data-del style="color:var(--danger);width:26px;height:26px;" title="Excluir">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
                   </button>
@@ -5749,11 +5673,6 @@
               saveState();
               renderAll();
             });
-
-            const essChk = card.querySelector('[data-ess]');
-            if (essChk) {
-              essChk.addEventListener('change', (e) => { cat.isEssentialDefault = e.target.checked; saveState(); renderAll(); });
-            }
 
             const delBtn = card.querySelector('[data-del]');
             if (delBtn) {
@@ -5853,16 +5772,27 @@
          MODAL: TAREFA / BLOCO (Semana Real ou Semana Base)
          ======================================== */
       function renderModalPresets() {
-        const wrap = document.getElementById('mPresets');
-        if (!wrap) return;
-        wrap.innerHTML = '';
+        const mount = document.getElementById('csPreset');
+        if (!mount) return;
+        mount.innerHTML = `
+          <button type="button" class="cselect-btn">
+            <span class="cselect-val is-placeholder"><span>Escolher modelo...</span></span>
+            <svg class="ico ico-sm cselect-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="cselect-menu"></div>
+        `;
+        const btn = mount.querySelector('.cselect-btn');
+        const menu = mount.querySelector('.cselect-menu');
+        const valSpan = mount.querySelector('.cselect-val');
+
         BLOCK_PRESETS.forEach(pr => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'preset-pill';
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'cselect-opt';
           const ico = BLOCK_ICONS[pr.icon] ? BLOCK_ICONS[pr.icon].svg : '';
-          btn.innerHTML = `${ico}<span>${escapeHtml(pr.title)}</span>`;
-          btn.addEventListener('click', () => {
+          row.innerHTML = `${ico}<span style="flex:1;">${escapeHtml(pr.title)}</span><span style="font-size:10.5px;opacity:0.65;font-variant-numeric:tabular-nums;">${formatDurClock(pr.dur)}</span>`;
+          row.addEventListener('click', (e) => {
+            e.stopPropagation();
             document.getElementById('mTitle').value = pr.title;
             const catMatch = state.categories.find(c => c.id === pr.cat)
               || (pr.cat === 'trabalho' ? state.categories.find(c => c.role === 'work') : null)
@@ -5872,12 +5802,22 @@
             const durSel = document.getElementById('mDur');
             ensureOpt(durSel, pr.dur, formatDurClock(pr.dur));
             durSel.value = String(pr.dur);
-            document.getElementById('mEssential').checked = !!pr.essential;
             selectedModalIcon = pr.icon;
+            valSpan.classList.remove('is-placeholder');
+            valSpan.innerHTML = `${ico}<span>${escapeHtml(pr.title)}</span>`;
+            mount.classList.remove('open');
             renderModalIconPicker();
             syncAllModalCustomSelects();
           });
-          wrap.appendChild(btn);
+          menu.appendChild(row);
+        });
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !mount.classList.contains('open');
+          closeAllCustomSelects(mount);
+          mount.classList.toggle('open', willOpen);
+          if (willOpen) positionCustomSelectMenu(btn, menu);
         });
       }
 
@@ -5885,6 +5825,25 @@
         document.querySelectorAll('.cselect.open').forEach(cs => {
           if (cs !== exceptEl) cs.classList.remove('open');
         });
+      }
+
+      function positionCustomSelectMenu(btn, menu) {
+        const r = btn.getBoundingClientRect();
+        const menuW = Math.max(r.width, 156);
+        const left = Math.min(window.innerWidth - menuW - 8, Math.max(8, r.left));
+        menu.style.left = left + 'px';
+        menu.style.width = menuW + 'px';
+        menu.style.top = '';
+        menu.style.bottom = '';
+        const spaceBelow = window.innerHeight - r.bottom - 12;
+        const spaceAbove = r.top - 12;
+        if (spaceBelow < 170 && spaceAbove > spaceBelow) {
+          menu.style.bottom = (window.innerHeight - r.top + 5) + 'px';
+          menu.style.maxHeight = Math.min(220, spaceAbove - 8) + 'px';
+        } else {
+          menu.style.top = (r.bottom + 5) + 'px';
+          menu.style.maxHeight = Math.min(220, Math.max(120, spaceBelow - 8)) + 'px';
+        }
       }
 
       function renderCustomSelect(mountId, selectId, getDotColor = null, onPick = null) {
@@ -5934,10 +5893,38 @@
           closeAllCustomSelects(mount);
           mount.classList.toggle('open', willOpen);
           if (willOpen) {
+            positionCustomSelectMenu(btn, menu);
             const act = menu.querySelector('.cselect-opt.active');
             if (act) act.scrollIntoView({ block: 'nearest' });
           }
         });
+      }
+
+      function formatShortDatePT(iso) {
+        if (!iso) return 'Sem data';
+        const d = fromISO(iso);
+        return `${d.getDate()} de ${MONTHS_SHORT[d.getMonth()].toLowerCase()}`;
+      }
+
+      function syncModalPickersUI() {
+        const dateVal = document.getElementById('mDate').value;
+        const timeVal = document.getElementById('mTime').value;
+
+        const dateDisp = document.getElementById('mDateDisplay');
+        if (dateDisp) {
+          dateDisp.textContent = formatShortDatePT(dateVal);
+          dateDisp.classList.toggle('is-placeholder', !dateVal);
+        }
+        const timeDisp = document.getElementById('mTimeDisplay');
+        if (timeDisp) {
+          timeDisp.textContent = timeVal || 'Do dia';
+          timeDisp.classList.toggle('is-placeholder', !timeVal);
+        }
+
+        const dumpBtn = document.getElementById('btnSetDumpDate');
+        const noTimeBtn = document.getElementById('btnSetNoTime');
+        if (dumpBtn) dumpBtn.classList.toggle('active', !dateVal);
+        if (noTimeBtn) noTimeBtn.classList.toggle('active', !timeVal);
       }
 
       function syncAllModalCustomSelects() {
@@ -5949,24 +5936,9 @@
           const p = getProject(val);
           return p ? (p.color || getCategory(p.cat).color) : '';
         });
-        renderCustomSelect('csStart', 'mStart', null, (val) => {
-          const dateInp = document.getElementById('mDate');
-          if (val && !dateInp.value && editingTarget && !editingTarget.isBase) {
-            dateInp.value = focusDayIso;
-          }
-          syncModalQuickButtons();
-        });
         renderCustomSelect('csDur', 'mDur');
-        syncModalQuickButtons();
-      }
-
-      function syncModalQuickButtons() {
-        const dumpBtn = document.getElementById('btnSetDumpDate');
-        const noTimeBtn = document.getElementById('btnSetNoTime');
-        const dateVal = document.getElementById('mDate').value;
-        const startVal = document.getElementById('mStart').value;
-        if (dumpBtn) dumpBtn.classList.toggle('active', !dateVal);
-        if (noTimeBtn) noTimeBtn.classList.toggle('active', startVal === '');
+        if (editingTarget && editingTarget.isBase) renderCustomSelect('csDay', 'mDay');
+        syncModalPickersUI();
       }
 
       function renderModalIconPicker() {
@@ -5976,9 +5948,9 @@
 
         const noneBtn = document.createElement('button');
         noneBtn.type = 'button';
-        noneBtn.className = `ico-opt${selectedModalIcon === '' ? ' active' : ''}`;
+        noneBtn.className = `ico-opt is-none${selectedModalIcon === '' ? ' active' : ''}`;
         noneBtn.title = 'Sem pictograma';
-        noneBtn.textContent = '—';
+        noneBtn.textContent = 'Nenhum';
         noneBtn.addEventListener('click', () => { selectedModalIcon = ''; renderModalIconPicker(); });
         wrap.appendChild(noneBtn);
 
@@ -6006,6 +5978,7 @@
           state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
 
         const daySel = document.getElementById('mDay');
+        const csDay = document.getElementById('csDay');
         const datePair = document.getElementById('mDatePair');
         const dateInp = document.getElementById('mDate');
         const noTimeBtn = document.getElementById('btnSetNoTime');
@@ -6013,27 +5986,19 @@
 
         if (isBase) {
           dayLbl.textContent = 'Dia da Semana Base';
-          daySel.style.display = 'block';
+          csDay.style.display = 'block';
           datePair.style.display = 'none';
           noTimeBtn.style.display = 'inline-flex';
           daySel.innerHTML = getOrderedDows().map(d => `<option value="${d}">${DOW_FULL[d]}</option>`).join('');
           daySel.value = String(selectedValue !== undefined && selectedValue !== null ? selectedValue : 1);
         } else {
           dayLbl.textContent = 'Data';
-          daySel.style.display = 'none';
+          csDay.style.display = 'none';
           datePair.style.display = 'flex';
           noTimeBtn.style.display = 'inline-flex';
           dateInp.value = selectedValue || '';
         }
 
-        const startSel = document.getElementById('mStart');
-        startSel.innerHTML = `<option value="">Do dia</option>`;
-        for (let m = START_HOUR * 60; m < END_HOUR * 60; m += 15) {
-          const opt = document.createElement('option');
-          opt.value = String(m);
-          opt.textContent = formatHHMM(m);
-          startSel.appendChild(opt);
-        }
         renderModalPresets();
       }
 
@@ -6046,23 +6011,6 @@
         }
       }
 
-      function renderModalSubtasks() {
-        const wrap = document.getElementById('mSubtasks');
-        wrap.innerHTML = '';
-        tempSubtasks.forEach((s, idx) => {
-          const row = document.createElement('div');
-          row.className = 'subtask-row';
-          row.innerHTML = `
-            <button type="button" class="chk ${s.done ? 'checked' : ''}" style="color:var(--accent);">${CHECK_SVG}</button>
-            <span style="flex:1;${s.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">${escapeHtml(s.text)}</span>
-            <button type="button" style="color:var(--text-faint);padding:0 4px;">×</button>
-          `;
-          row.querySelector('.chk').addEventListener('click', () => { s.done = !s.done; renderModalSubtasks(); });
-          row.querySelectorAll('button')[1].addEventListener('click', () => { tempSubtasks.splice(idx, 1); renderModalSubtasks(); });
-          wrap.appendChild(row);
-        });
-      }
-
       function openNewModal({ isBase, iso, dow, startMin }) {
         editingTarget = { isBase, id: null };
         populateBlockModalSelects(isBase, isBase ? dow : iso);
@@ -6070,22 +6018,11 @@
         document.getElementById('mTitle').value = '';
         document.getElementById('mCat').value = state.categories[0].id;
         document.getElementById('mProj').value = '';
-        if (startMin !== null && startMin !== undefined) {
-          ensureOpt(document.getElementById('mStart'), startMin, formatHHMM(startMin));
-          document.getElementById('mStart').value = String(startMin);
-        } else {
-          document.getElementById('mStart').value = '';
-        }
+        document.getElementById('mTime').value = (startMin !== null && startMin !== undefined) ? formatHHMM(startMin) : '';
         document.getElementById('mDur').value = '60';
-        document.getElementById('mEssential').checked = false;
         document.getElementById('mNotes').value = '';
         selectedModalIcon = '';
         renderModalIconPicker();
-        tempSubtasks = [];
-        renderModalSubtasks();
-        document.getElementById('mSubtasksWrap').style.display = isBase ? 'none' : 'flex';
-        document.getElementById('mSubtasksField').style.display = 'none';
-        document.getElementById('subtasksToggleLabel').textContent = 'Subtarefas';
         document.getElementById('btnDeleteTask').style.display = 'none';
         document.getElementById('btnDuplicateTask').style.display = 'none';
         document.getElementById('btnToDump').style.display = 'none';
@@ -6105,25 +6042,13 @@
         document.getElementById('mTitle').value = item.title;
         document.getElementById('mCat').value = getCategory(item.cat).id;
         document.getElementById('mProj').value = item.projectId || '';
-        if (item.start !== null && item.start !== undefined) {
-          ensureOpt(document.getElementById('mStart'), item.start, formatHHMM(item.start));
-          document.getElementById('mStart').value = String(item.start);
-        } else {
-          document.getElementById('mStart').value = '';
-        }
+        document.getElementById('mTime').value = (item.start !== null && item.start !== undefined) ? formatHHMM(item.start) : '';
         const durSel = document.getElementById('mDur');
         ensureOpt(durSel, item.dur, formatDurClock(item.dur));
         durSel.value = String(item.dur);
-        document.getElementById('mEssential').checked = !!item.essential;
         document.getElementById('mNotes').value = item.notes || '';
         selectedModalIcon = getBlockIconKey(item);
         renderModalIconPicker();
-        tempSubtasks = (!isBase && item.subtasks) ? JSON.parse(JSON.stringify(item.subtasks)) : [];
-        renderModalSubtasks();
-        const hasSubs = tempSubtasks.length > 0;
-        document.getElementById('mSubtasksWrap').style.display = isBase ? 'none' : 'flex';
-        document.getElementById('mSubtasksField').style.display = hasSubs ? 'flex' : 'none';
-        document.getElementById('subtasksToggleLabel').textContent = hasSubs ? `Subtarefas (${tempSubtasks.length})` : 'Subtarefas';
         document.getElementById('btnDeleteTask').style.display = 'inline-flex';
         document.getElementById('btnDuplicateTask').style.display = 'inline-flex';
         document.getElementById('btnToDump').style.display = (!isBase && !isFoundation(item) && (item.date || item.later)) ? 'inline-flex' : 'none';
@@ -6157,6 +6082,12 @@
           null
         );
 
+        renderCustomSelect('csProjCat', 'pCat', (val) => {
+          const c = state.categories.find(x => x.id === val);
+          return c ? c.color : '';
+        }, (val) => {
+          if (!editingProjId && projPickerCtrl) projPickerCtrl.setHex(getCategory(val).color);
+        });
         document.getElementById('projModal').classList.add('open');
         setTimeout(() => document.getElementById('pName').focus(), 40);
       }
@@ -6452,7 +6383,6 @@
 
       document.getElementById('menuApplyBase').addEventListener('click', () => { moreDrop.classList.remove('open'); applyBaseWeek(); });
       document.getElementById('menuSaveAsBase').addEventListener('click', () => { moreDrop.classList.remove('open'); saveCurrentWeekAsBase(); });
-      document.getElementById('menuMinimal').addEventListener('click', () => { state.settings.minimalMode = !state.settings.minimalMode; saveState(); renderAll(); });
       document.getElementById('btnThemeToggle').addEventListener('click', toggleDarkMode);
       document.getElementById('menuDarkMode').addEventListener('click', toggleDarkMode);
       document.getElementById('menuOverdue').addEventListener('click', openOverdueModal);
@@ -6493,6 +6423,7 @@
             sel.appendChild(opt);
           }
         });
+        renderCustomSelect('csOfficeDay', 'officeDaySelect');
         document.getElementById('officeModal').classList.add('open');
       }
       document.getElementById('menuPresencial').addEventListener('click', () => openDayPresetModal('office'));
@@ -6510,37 +6441,32 @@
       // Modal Bloco / Tarefa
       document.getElementById('closeTaskModal').addEventListener('click', closeTaskModal);
       document.getElementById('btnCancelTask').addEventListener('click', closeTaskModal);
-      document.getElementById('btnAddSub').addEventListener('click', () => {
-        const inp = document.getElementById('mSubInput');
-        if (!inp.value.trim()) return;
-        tempSubtasks.push({ text: inp.value.trim(), done: false });
-        inp.value = '';
-        renderModalSubtasks();
-      });
-      document.getElementById('mSubInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnAddSub').click(); } });
 
       document.getElementById('btnSaveTask').addEventListener('click', () => {
         if (!editingTarget) return;
         const catId = document.getElementById('mCat').value;
         let title = document.getElementById('mTitle').value.trim();
         if (!title) {
-          // Se escolheu Sono ou Trabalho sem digitar título, preenche com o nome da categoria!
           const c = getCategory(catId);
           if (c.role === 'sleep' || c.role === 'work') title = c.name;
           else return showToast('Informe um título');
         }
 
+        const timeStr = document.getElementById('mTime').value;
+        const parsedTime = timeStr ? parseHHMM(timeStr) : null;
+        const clampedStart = parsedTime !== null
+          ? Math.max(START_HOUR * 60, Math.min(END_HOUR * 60 - 15, parsedTime))
+          : null;
+
         pushUndo(editingTarget.id ? 'editar bloco' : 'novo bloco');
         if (editingTarget.isBase) {
-          const baseStartVal = document.getElementById('mStart').value;
           const payload = {
             dow: Number(document.getElementById('mDay').value),
-            start: baseStartVal !== '' ? Number(baseStartVal) : null,
+            start: clampedStart,
             dur: Number(document.getElementById('mDur').value),
             title,
             cat: catId,
             icon: selectedModalIcon,
-            essential: document.getElementById('mEssential').checked,
             projectId: document.getElementById('mProj').value || null,
             notes: document.getElementById('mNotes').value.trim()
           };
@@ -6548,12 +6474,11 @@
             const b = state.baseTemplate.find(x => x.id === editingTarget.id);
             if (b) Object.assign(b, payload);
           } else {
-            state.baseTemplate.push({ id: uid('bt'), ...payload });
+            state.baseTemplate.push({ id: uid('bt'), essential: false, ...payload });
           }
         } else {
           const dateVal = document.getElementById('mDate').value || null;
-          const startVal = document.getElementById('mStart').value;
-          const startNum = dateVal && startVal !== '' ? Number(startVal) : null;
+          const startNum = dateVal ? clampedStart : null;
           const payload = {
             title,
             cat: catId,
@@ -6563,15 +6488,13 @@
             start: startNum,
             later: dateVal ? false : (editingTarget.id ? !!(state.tasks.find(x => x.id === editingTarget.id) || {}).later : (dumpTab === 'later')),
             dur: Number(document.getElementById('mDur').value),
-            essential: document.getElementById('mEssential').checked,
-            subtasks: tempSubtasks,
             notes: document.getElementById('mNotes').value.trim()
           };
           if (editingTarget.id) {
             const t = state.tasks.find(x => x.id === editingTarget.id);
             if (t) Object.assign(t, payload);
           } else {
-            state.tasks.push({ id: uid(), done: false, fixed: false, order: startNum !== null ? startNum : Date.now(), ...payload });
+            state.tasks.push({ id: uid(), done: false, fixed: false, essential: false, subtasks: [], order: startNum !== null ? startNum : Date.now(), ...payload });
           }
         }
 
@@ -6658,24 +6581,43 @@
         showToast('Guardado em "Depois"', true);
       });
 
-      // Botões limpos de Dump, Sem hora e Subtarefas expansíveis no modal
+      // Pickers nativos (Data 1 linha + Relógio roll) & botões Dump / Do dia
       document.getElementById('btnSetDumpDate').addEventListener('click', () => {
         document.getElementById('mDate').value = '';
-        document.getElementById('mStart').value = '';
-        syncAllModalCustomSelects();
+        document.getElementById('mTime').value = '';
+        syncModalPickersUI();
       });
-      document.getElementById('mDate').addEventListener('change', syncModalQuickButtons);
+      document.getElementById('mDate').addEventListener('change', syncModalPickersUI);
+      document.getElementById('mTime').addEventListener('change', () => {
+        const timeVal = document.getElementById('mTime').value;
+        const dateInp = document.getElementById('mDate');
+        if (timeVal && !dateInp.value && editingTarget && !editingTarget.isBase) {
+          dateInp.value = focusDayIso;
+        }
+        syncModalPickersUI();
+      });
       document.getElementById('btnSetNoTime').addEventListener('click', () => {
-        document.getElementById('mStart').value = '';
-        syncAllModalCustomSelects();
+        document.getElementById('mTime').value = '';
+        syncModalPickersUI();
       });
-      document.getElementById('btnToggleSubtasks').addEventListener('click', () => {
-        const f = document.getElementById('mSubtasksField');
-        const opening = f.style.display === 'none';
-        f.style.display = opening ? 'flex' : 'none';
-        if (opening) document.getElementById('mSubInput').focus();
+      ['mDateWrap', 'mTimeWrap'].forEach(wrapId => {
+        const w = document.getElementById(wrapId);
+        if (!w) return;
+        w.addEventListener('click', () => {
+          const inp = w.querySelector('input');
+          if (inp && typeof inp.showPicker === 'function') {
+            try { inp.showPicker(); } catch {}
+          }
+        });
+      });
+      document.getElementById('mTitle').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnSaveTask').click(); }
+      });
+      document.getElementById('pName').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('saveProj').click(); }
       });
       document.addEventListener('click', () => closeAllCustomSelects());
+      window.addEventListener('resize', () => closeAllCustomSelects());
 
       // Modal Projeto
       document.getElementById('btnNewProject').addEventListener('click', () => openProjectModal(null));
