@@ -10,7 +10,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#DFF4EF" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="app-version" content="8.1" />
+  <meta name="app-version" content="8.2" />
   <title>Planner</title>
   <style>
     :root {
@@ -2450,6 +2450,219 @@
       }
     }
 
+    /* ========================================
+       POLIMENTO MODAL ELLIE + CUSTOM SELECT GLASS + LINHAS DE CORTE (v8.2)
+       ======================================== */
+    select.text-input, select.select-xs {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 26px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23647F76' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      cursor: pointer;
+    }
+
+    input[type="date"].text-input,
+    input[type="time"].text-input {
+      appearance: none;
+      -webkit-appearance: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Glass Select (substitui o popup branco/preto nativo) */
+    .cselect {
+      position: relative;
+      width: 100%;
+    }
+    .cselect-btn {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-body);
+      font-size: 12.5px;
+      font-weight: 550;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .cselect-btn:hover { background: rgba(255, 255, 255, 0.92); border-color: var(--border-strong); }
+    .cselect.open .cselect-btn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+      background: var(--bg-panel);
+    }
+    .cselect-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cselect-val.is-placeholder { color: var(--text-faint); font-weight: 500; }
+    .cselect-chev { color: var(--text-faint); transition: transform 0.15s; flex-shrink: 0; }
+    .cselect.open .cselect-chev { transform: rotate(180deg); color: var(--accent); }
+
+    .cselect-menu {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      max-height: 210px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid rgba(220, 234, 227, 0.95);
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(15, 52, 46, 0.18);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 280;
+    }
+    .cselect.open .cselect-menu { display: flex; }
+    .cselect-opt {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+    .cselect-opt:hover { background: var(--bg-hover); }
+    .cselect-opt.active {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    /* Modal Bloco estilo Ellie (mais limpo e respirado) */
+    #taskModal .modal { max-width: 430px; }
+    #taskModal .modal-body { gap: 12px; padding: 14px 16px 16px; }
+    .modal-title-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .modal-title-input:focus {
+      background: var(--bg-panel);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .modal-title-input::placeholder { color: var(--text-faint); font-weight: 500; }
+
+    .inline-field-pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .inline-field-pair > :first-child { flex: 1; min-width: 0; }
+    .pill-clear-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.64);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-clear-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .pill-clear-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .subtask-toggle-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+    .subtask-toggle-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* Etiqueta discreta nas linhas de corte (Almoço, Expediente, Desacelerar) */
+    .guard-line.guard-lunch {
+      border-top-color: rgba(37, 138, 110, 0.45);
+    }
+    .guard-lbl {
+      position: absolute;
+      right: 4px;
+      top: -12px;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: lowercase;
+      color: rgba(185, 68, 68, 0.68);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 0 4px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .guard-line.guard-lunch .guard-lbl {
+      color: rgba(29, 114, 90, 0.78);
+    }
+
+    /* Dark Mode para novos componentes v8.2 */
+    body.dark-mode .cselect-btn,
+    body.dark-mode .modal-title-input,
+    body.dark-mode .pill-clear-btn {
+      background: rgba(8, 22, 24, 0.68);
+      border-color: rgba(145, 224, 208, 0.16);
+      color: #E9F6F3;
+    }
+    body.dark-mode .cselect-btn:hover,
+    body.dark-mode .pill-clear-btn:hover {
+      background: rgba(18, 42, 44, 0.88);
+    }
+    body.dark-mode .pill-clear-btn.active {
+      background: rgba(54, 194, 160, 0.22);
+      border-color: rgba(54, 194, 160, 0.55);
+      color: #6CE0C3;
+    }
+    body.dark-mode .cselect-menu {
+      background: rgba(14, 32, 34, 0.96);
+      border-color: rgba(145, 224, 208, 0.18);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+    body.dark-mode .guard-lbl {
+      background: rgba(12, 28, 30, 0.75);
+      color: rgba(242, 134, 134, 0.80);
+    }
+    body.dark-mode .guard-line.guard-lunch .guard-lbl {
+      color: rgba(94, 214, 184, 0.85);
+    }
+
   </style>
 </head>
 <body>
@@ -2592,7 +2805,7 @@
             <button class="dd-item" data-open-cfg="grid">
               <span class="dd-left">
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><line x1="3.5" y1="10" x2="20.5" y2="10"/></svg>
-                Grade & Cortes
+                Linhas de Corte
               </span>
             </button>
             <button class="dd-item" id="menuSync">
@@ -2700,11 +2913,11 @@
             <div class="subnav-bar">
               <div class="segmented">
                 <button class="seg-btn active" data-sub="projects">
-                  <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 3.5 20.5 12 12 20.5 3.5 12"/></svg>
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4.2l1.8 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
                   <span>Projetos & Ideias</span>
                 </button>
                 <button class="seg-btn" data-sub="therapy">
-                  <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 19c-3.5 0-6.5-1.8-8-4.5 2-.5 3.8 0 5.2 1.2C8.4 13.4 9.6 10.6 12 8.2c2.4 2.4 3.6 5.2 2.8 7.5 1.4-1.2 3.2-1.7 5.2-1.2-1.5 2.7-4.5 4.5-8 4.5z"/><path d="M12 8.2c-1.1-1.7-1.1-3.3 0-4.7 1.1 1.4 1.1 3 0 4.7z"/></svg>
                   <span>Terapia</span>
                 </button>
               </div>
@@ -2805,29 +3018,22 @@
         </button>
       </div>
       <div class="modal-body">
-        <div class="field">
-          <label>Blocos pré-definidos</label>
-          <div class="preset-strip" id="mPresets"></div>
-        </div>
+        <input type="text" id="mTitle" class="modal-title-input" placeholder="Nome do bloco ou tarefa..." />
 
-        <div class="field">
-          <label>Título</label>
-          <input type="text" id="mTitle" class="text-input" placeholder="Ex.: Academia, Trabalho, Sono, Almoço..." />
-        </div>
+        <div class="preset-strip" id="mPresets" title="Preencher rapidamente com um bloco pré-definido"></div>
 
-        <div class="field">
-          <label>Pictograma</label>
-          <div class="icon-picker-grid" id="mIconPicker"></div>
-        </div>
+        <div class="icon-picker-grid" id="mIconPicker" title="Pictograma opcional"></div>
 
         <div class="grid-2">
           <div class="field">
             <label>Categoria</label>
-            <select id="mCat" class="text-input"></select>
+            <select id="mCat" style="display:none;"></select>
+            <div class="cselect" id="csCat"></div>
           </div>
           <div class="field">
-            <label>Projeto vinculado</label>
-            <select id="mProj" class="text-input"></select>
+            <label>Projeto</label>
+            <select id="mProj" style="display:none;"></select>
+            <div class="cselect" id="csProj"></div>
           </div>
         </div>
 
@@ -2835,30 +3041,25 @@
           <div class="field">
             <label id="mDayLabel">Data</label>
             <select id="mDay" class="text-input" style="display:none;"></select>
-            <input type="date" id="mDate" class="text-input" />
-            <div class="quick-chips" id="mQuickDayChips">
-              <button type="button" class="q-chip" data-qday="today">Hoje</button>
-              <button type="button" class="q-chip" data-qday="tomorrow">Amanhã</button>
-              <button type="button" class="q-chip" data-qday="nextweek">+7d</button>
-              <button type="button" class="q-chip" data-qday="dump">Dump</button>
+            <div class="inline-field-pair" id="mDatePair">
+              <input type="date" id="mDate" class="text-input" style="height:34px;" />
+              <button type="button" class="pill-clear-btn" id="btnSetDumpDate" title="Sem data (enviar para o Brain Dump)">Dump</button>
             </div>
           </div>
           <div class="field">
-            <label>Início (15 em 15m)</label>
-            <select id="mStart" class="text-input"></select>
-            <div class="quick-chips" id="mQuickTimeChips">
-              <button type="button" class="q-chip" data-qtime="480">08:00</button>
-              <button type="button" class="q-chip" data-qtime="780">13:00</button>
-              <button type="button" class="q-chip" data-qtime="1140">19:00</button>
-              <button type="button" class="q-chip" data-qtime="">Sem hora</button>
+            <label>Início</label>
+            <div class="inline-field-pair">
+              <div class="cselect" id="csStart"></div>
+              <button type="button" class="pill-clear-btn" id="btnSetNoTime" title="Sem horário fixo">Sem hora</button>
             </div>
+            <select id="mStart" style="display:none;"></select>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
             <label>Duração</label>
-            <select id="mDur" class="text-input">
+            <select id="mDur" style="display:none;">
               <option value="15">0:15</option>
               <option value="30">0:30</option>
               <option value="45">0:45</option>
@@ -2875,28 +3076,33 @@
               <option value="300">5:00</option>
               <option value="330">5:30</option>
             </select>
+            <div class="cselect" id="csDur"></div>
           </div>
           <div class="field">
             <label>Prioridade</label>
-            <label class="toggle-row" style="height:31px;padding:0 9px;">
+            <label class="toggle-row" style="height:34px;padding:0 10px;border-radius:11px;">
               <span style="font-size:12px;">Semana Mínima</span>
               <input type="checkbox" id="mEssential" style="accent-color:var(--accent);" />
             </label>
           </div>
         </div>
 
-        <div class="field" id="mSubtasksField">
-          <label>Subtarefas</label>
-          <div class="subtask-list" id="mSubtasks"></div>
-          <div class="input-row">
-            <input type="text" id="mSubInput" class="text-input" placeholder="+ Novo passo" />
-            <button type="button" class="btn btn-outline" id="btnAddSub" style="height:31px;">+</button>
+        <div class="field" id="mSubtasksWrap">
+          <button type="button" class="subtask-toggle-btn" id="btnToggleSubtasks">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="subtasksToggleLabel">Subtarefas</span>
+          </button>
+          <div id="mSubtasksField" style="display:none;flex-direction:column;gap:6px;">
+            <div class="subtask-list" id="mSubtasks"></div>
+            <div class="input-row">
+              <input type="text" id="mSubInput" class="text-input" placeholder="+ Novo passo" />
+              <button type="button" class="btn btn-outline" id="btnAddSub" style="height:31px;">+</button>
+            </div>
           </div>
         </div>
 
         <div class="field">
-          <label>Notas</label>
-          <textarea id="mNotes" class="text-input" style="height:56px;padding:7px 9px;resize:vertical;"></textarea>
+          <textarea id="mNotes" class="text-input" placeholder="Notas..." style="height:54px;padding:8px 10px;resize:vertical;border-radius:11px;"></textarea>
         </div>
       </div>
       <div class="modal-foot">
@@ -2967,7 +3173,7 @@
       </div>
       <div class="modal-tabs" id="settingsTabs">
         <button class="mtab-btn active" data-cfgtab="categories">Categorias & Cores</button>
-        <button class="mtab-btn" data-cfgtab="grid">Grade & Cortes</button>
+        <button class="mtab-btn" data-cfgtab="grid">Linhas de Corte</button>
       </div>
       <div class="modal-body" id="settingsBody"></div>
       <div class="modal-foot">
@@ -3031,7 +3237,7 @@
         <div class="sync-card">
           <div class="sync-card-row">
             <span style="font-size:12px;font-weight:700;color:var(--text-primary);">Versão do App (HTML)</span>
-            <span class="sync-badge ok" id="appVerBadge">v8.1 · Em dia</span>
+            <span class="sync-badge ok" id="appVerBadge">v8.2 · Em dia</span>
           </div>
           <div style="font-size:11px;color:var(--text-muted);line-height:1.4;" id="appVerHint">
             Verifica se há um novo index.html publicado no GitHub Pages e recarrega sem perder seus dados.
@@ -3105,7 +3311,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '8.1';
+      const APP_VERSION = '8.2';
       const STORAGE_KEY = 'planner_v6';
       const SYNC_URL_KEY = 'planner_sync_url';
       const START_HOUR = 5;
@@ -3124,6 +3330,7 @@
          PICTOGRAMAS MINIMALISTAS (SVG MONOCROMÁTICO) & PRÉ-DEFINIDOS
          ======================================== */
       const BLOCK_ICONS = {
+        // Ícones de blocos pré-definidos
         paw:      { label: 'Passeio',   svg: `<svg class="blk-ico" viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="16.5" cy="9" r="1.6"/><path d="M12 12.2c-2.6 0-4.6 2-4.6 4.2 0 1.3 1 2.1 2.3 2.1.9 0 1.6-.4 2.3-.4s1.4.4 2.3.4c1.3 0 2.3-.8 2.3-2.1 0-2.2-2-4.2-4.6-4.2z"/></svg>` },
         dumbbell: { label: 'Academia',  svg: `<svg class="blk-ico" viewBox="0 0 24 24"><line x1="6.5" y1="12" x2="17.5" y2="12"/><rect x="4" y="8" width="2.5" height="8" rx="1"/><rect x="17.5" y="8" width="2.5" height="8" rx="1"/><line x1="2.2" y1="10" x2="2.2" y2="14"/><line x1="21.8" y1="10" x2="21.8" y2="14"/></svg>` },
         shower:   { label: 'Banho',     svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 16 0Z"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="8" y1="14" x2="7.5" y2="16.5"/><line x1="12" y1="14.5" x2="12" y2="17.5"/><line x1="16" y1="14" x2="16.5" y2="16.5"/><line x1="10" y1="19" x2="9.8" y2="20.5"/><line x1="14" y1="19" x2="14.2" y2="20.5"/></svg>` },
@@ -3135,8 +3342,21 @@
         moon:     { label: 'Sono',      svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>` },
         book:     { label: 'Leitura',   svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H12v15H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M20 6.5A2.5 2.5 0 0 0 17.5 4H12v15h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg>` },
         pen:      { label: 'Desenho',   svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4z"/></svg>` },
-        lotus:    { label: 'Bem-estar', svg: `<svg class="blk-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>` }
+        lotus:    { label: 'Terapia / Yoga', svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M12 19c-3.5 0-6.5-1.8-8-4.5 2-.5 3.8 0 5.2 1.2C8.4 13.4 9.6 10.6 12 8.2c2.4 2.4 3.6 5.2 2.8 7.5 1.4-1.2 3.2-1.7 5.2-1.2-1.5 2.7-4.5 4.5-8 4.5z"/><path d="M12 8.2c-1.1-1.7-1.1-3.3 0-4.7 1.1 1.4 1.1 3 0 4.7z"/></svg>` },
+        // Pictogramas genéricos do dia a dia (exibidos no seletor do modal)
+        drink:    { label: 'Rolê / Saída',   svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M6 4.5h12l-6 7.5z"/><line x1="12" y1="12" x2="12" y2="19.5"/><line x1="8.5" y1="19.5" x2="15.5" y2="19.5"/></svg>` },
+        film:     { label: 'Cinema / Filme', svg: `<svg class="blk-ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><line x1="7.5" y1="5" x2="7.5" y2="19"/><line x1="16.5" y1="5" x2="16.5" y2="19"/><line x1="3.5" y1="9.5" x2="7.5" y2="9.5"/><line x1="3.5" y1="14.5" x2="7.5" y2="14.5"/><line x1="16.5" y1="9.5" x2="20.5" y2="9.5"/><line x1="16.5" y1="14.5" x2="20.5" y2="14.5"/></svg>` },
+        game:     { label: 'Jogos',          svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.2l-.7 2.4a2.3 2.3 0 0 1-3.9.9L15 15.8H9l-1.7 1.7a2.3 2.3 0 0 1-3.9-.9l-.7-2.4A4 4 0 0 1 6.5 9z"/><line x1="7.5" y1="12.5" x2="10.5" y2="12.5"/><line x1="9" y1="11" x2="9" y2="14"/><circle cx="15.5" cy="11.7" r="0.7" fill="currentColor"/><circle cx="17.2" cy="13.2" r="0.7" fill="currentColor"/></svg>` },
+        music:    { label: 'Música / Show',  svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M9 17.5V6.5l10-2v11"/><circle cx="6.5" cy="17.5" r="2.3"/><circle cx="16.5" cy="15.5" r="2.3"/></svg>` },
+        bag:      { label: 'Compras',        svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M5 8.5h14l-1.1 11a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg>` },
+        users:    { label: 'Amigos / Família', svg: `<svg class="blk-ico" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.2"/><path d="M15.5 19h5a4 4 0 0 0-4-4"/></svg>` },
+        pin:      { label: 'Compromisso fora', svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M12 20.5s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="10.5" r="2"/></svg>` },
+        heart:    { label: 'Saúde / Médico', svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.4-7-9.6a4.1 4.1 0 0 1 7-2.8 4.1 4.1 0 0 1 7 2.8c0 5.2-7 9.6-7 9.6z"/></svg>` },
+        plane:    { label: 'Viagem',         svg: `<svg class="blk-ico" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>` },
+        star:     { label: 'Especial',       svg: `<svg class="blk-ico" viewBox="0 0 24 24"><polygon points="12 3.5 14.6 8.8 20.5 9.6 16.2 13.7 17.3 19.5 12 16.7 6.7 19.5 7.8 13.7 3.5 9.6 9.4 8.8"/></svg>` }
       };
+
+      const PICKER_ICON_KEYS = ['drink', 'film', 'game', 'music', 'users', 'bag', 'pin', 'heart', 'plane', 'star'];
 
       const BLOCK_PRESETS = [
         { title: 'Trabalho',       icon: 'laptop',   cat: 'trabalho',  dur: 240, essential: false },
@@ -3417,6 +3637,7 @@
           { id: 'criativo',  name: 'Criativo',    color: '#7952CC', role: 'task', isEssentialDefault: false },
           { id: 'casa',      name: 'Casa & Pets', color: '#C98924', role: 'task', isEssentialDefault: false },
           { id: 'pessoal',   name: 'Pessoal',     color: '#3680BF', role: 'task', isEssentialDefault: false },
+          { id: 'lazer',     name: 'Lazer',       color: '#D96B90', role: 'task', isEssentialDefault: false },
           { id: 'trabalho',  name: 'Trabalho',    color: '#6E8F85', role: 'work', isEssentialDefault: false },
           { id: 'sono',      name: 'Sono',        color: '#8094A6', role: 'sleep', isEssentialDefault: false }
         ];
@@ -3569,6 +3790,8 @@
               minimalMode: false,
               snapMinutes: 15,
               hourHeight: 64,
+              guardLunchOn: true,
+              guardLunchTime: '13:00',
               guardWorkOn: true,
               guardWorkTime: '18:45',
               guardSleepOn: true,
@@ -3580,6 +3803,15 @@
               syncUrl: localStorage.getItem(SYNC_URL_KEY) || ''
             }, p.settings || {});
             if (!Array.isArray(p.categories) || !p.categories.length) p.categories = defaultCategories();
+            if (!p.settings.migratedLazer) {
+              if (!p.categories.some(c => c.id === 'lazer' || String(c.name || '').toLowerCase() === 'lazer')) {
+                const insertIdx = p.categories.findIndex(c => c.role === 'work' || c.role === 'sleep');
+                const lazerCat = { id: 'lazer', name: 'Lazer', color: '#D96B90', role: 'task', isEssentialDefault: false };
+                if (insertIdx >= 0) p.categories.splice(insertIdx, 0, lazerCat);
+                else p.categories.push(lazerCat);
+              }
+              p.settings.migratedLazer = true;
+            }
             if (!Array.isArray(p.baseTemplate)) p.baseTemplate = defaultBaseTemplate();
             if (!Array.isArray(p.projects)) p.projects = defaultProjects();
             if (!Array.isArray(p.tasks)) p.tasks = [];
@@ -3599,6 +3831,8 @@
             minimalMode: false,
             snapMinutes: 15,
             hourHeight: 64,
+            guardLunchOn: true,
+            guardLunchTime: '13:00',
             guardWorkOn: true,
             guardWorkTime: '18:45',
             guardSleepOn: true,
@@ -4812,25 +5046,19 @@
           }
         }
 
-        // Linhas sutis de corte (opcionais em Grade & Cortes)
-        if (state.settings.guardWorkOn && dow >= 1 && dow <= 5) {
-          const gw = parseHHMM(state.settings.guardWorkTime);
-          if (gw !== null && gw >= START_HOUR * 60 && gw <= END_HOUR * 60) {
-            const g = document.createElement('div');
-            g.className = 'guard-line';
-            g.style.top = (((gw - START_HOUR * 60) / 60) * hourPx) + 'px';
-            lane.appendChild(g);
-          }
-        }
-        if (state.settings.guardSleepOn) {
-          const gs = parseHHMM(state.settings.guardSleepTime);
-          if (gs !== null && gs >= START_HOUR * 60 && gs <= END_HOUR * 60) {
-            const g = document.createElement('div');
-            g.className = 'guard-line';
-            g.style.top = (((gs - START_HOUR * 60) / 60) * hourPx) + 'px';
-            lane.appendChild(g);
-          }
-        }
+        // Linhas de corte (Almoço, Expediente e Desacelerar)
+        const addGuard = (hhmmStr, cls, label) => {
+          const mins = parseHHMM(hhmmStr);
+          if (mins === null || mins < START_HOUR * 60 || mins > END_HOUR * 60) return;
+          const g = document.createElement('div');
+          g.className = 'guard-line' + (cls ? ' ' + cls : '');
+          g.style.top = (((mins - START_HOUR * 60) / 60) * hourPx) + 'px';
+          g.innerHTML = `<span class="guard-lbl">${label}</span>`;
+          lane.appendChild(g);
+        };
+        if (state.settings.guardLunchOn && dow >= 1 && dow <= 5) addGuard(state.settings.guardLunchTime, 'guard-lunch', 'almoço');
+        if (state.settings.guardWorkOn && dow >= 1 && dow <= 5) addGuard(state.settings.guardWorkTime, '', 'expediente');
+        if (state.settings.guardSleepOn) addGuard(state.settings.guardSleepTime, '', 'desacelerar');
 
         // Clique em espaço vazio -> cria bloco naquele quarto de hora exato!
         lane.addEventListener('click', (e) => {
@@ -5037,7 +5265,7 @@
             <div class="therapy-panel">
               <div style="display:flex;align-items:center;justify-content:space-between;">
                 <div class="pane-title">
-                  <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M12 19c-3.5 0-6.5-1.8-8-4.5 2-.5 3.8 0 5.2 1.2C8.4 13.4 9.6 10.6 12 8.2c2.4 2.4 3.6 5.2 2.8 7.5 1.4-1.2 3.2-1.7 5.2-1.2-1.5 2.7-4.5 4.5-8 4.5z"/><path d="M12 8.2c-1.1-1.7-1.1-3.3 0-4.7 1.1 1.4 1.1 3 0 4.7z"/></svg>
                   <span>Pauta Terapia</span>
                 </div>
                 <span class="time-pill">Quarta · 16:00 (quinz.)</span>
@@ -5303,61 +5531,33 @@
           const card = document.createElement('div');
           card.className = 'cfg-card';
           card.innerHTML = `
-            <div class="grid-2">
-              <div class="field">
-                <label>Encaixe ao arrastar</label>
-                <select id="cfgSnap" class="text-input">
-                  <option value="15" ${state.settings.snapMinutes === 15 ? 'selected' : ''}>15 min (ex.: 13:45)</option>
-                  <option value="30" ${state.settings.snapMinutes === 30 ? 'selected' : ''}>30 min (ex.: 13:30)</option>
-                  <option value="5" ${state.settings.snapMinutes === 5 ? 'selected' : ''}>5 min (livre)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Altura das horas</label>
-                <select id="cfgHourH" class="text-input">
-                  <option value="52" ${state.settings.hourHeight === 52 ? 'selected' : ''}>Compacta</option>
-                  <option value="64" ${state.settings.hourHeight === 64 ? 'selected' : ''}>Confortável (padrão)</option>
-                  <option value="80" ${state.settings.hourHeight === 80 ? 'selected' : ''}>Ampla (fácil p/ 15m)</option>
-                </select>
-              </div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.4;">
+              Linhas sutis na grade para marcar pausas importantes sem precisar criar blocos fixos.
             </div>
-            <div class="grid-2">
-              <div class="field">
-                <label>Início da semana</label>
-                <select id="cfgWeekStart" class="text-input">
-                  <option value="mon" ${state.settings.weekStartsOnMonday ? 'selected' : ''}>Segunda-feira</option>
-                  <option value="sun" ${!state.settings.weekStartsOnMonday ? 'selected' : ''}>Domingo</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Fundo de Oceano</label>
-                <label class="toggle-row" style="height:31px;padding:0 9px;">
-                  <span style="font-size:12px;">Vidro translúcido</span>
-                  <input type="checkbox" id="cfgOceanBg" ${state.settings.showOceanBg !== false ? 'checked' : ''} style="accent-color:var(--accent);" />
-                </label>
-              </div>
+            <div class="cfg-row" style="justify-content:space-between;">
+              <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="cfgGlOn" ${state.settings.guardLunchOn ? 'checked' : ''} style="accent-color:var(--accent);" />
+                Linha de corte do almoço <span style="font-size:10.5px;color:var(--text-faint);font-weight:500;">(Seg–Sex)</span>
+              </label>
+              <input type="time" id="cfgGlTime" class="text-input" style="max-width:110px;" value="${state.settings.guardLunchTime || '13:00'}" />
             </div>
-            <div class="grid-2">
-              <div class="field">
-                <label style="display:flex;align-items:center;gap:5px;">
-                  <input type="checkbox" id="cfgGwOn" ${state.settings.guardWorkOn ? 'checked' : ''} style="accent-color:var(--accent);" />
-                  Linha corte expediente
-                </label>
-                <input type="time" id="cfgGwTime" class="text-input" value="${state.settings.guardWorkTime}" />
-              </div>
-              <div class="field">
-                <label style="display:flex;align-items:center;gap:5px;">
-                  <input type="checkbox" id="cfgGsOn" ${state.settings.guardSleepOn ? 'checked' : ''} style="accent-color:var(--accent);" />
-                  Linha desacelerar
-                </label>
-                <input type="time" id="cfgGsTime" class="text-input" value="${state.settings.guardSleepTime}" />
-              </div>
+            <div class="cfg-row" style="justify-content:space-between;">
+              <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="cfgGwOn" ${state.settings.guardWorkOn ? 'checked' : ''} style="accent-color:var(--accent);" />
+                Linha corte do expediente <span style="font-size:10.5px;color:var(--text-faint);font-weight:500;">(Seg–Sex)</span>
+              </label>
+              <input type="time" id="cfgGwTime" class="text-input" style="max-width:110px;" value="${state.settings.guardWorkTime || '18:45'}" />
+            </div>
+            <div class="cfg-row" style="justify-content:space-between;">
+              <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="cfgGsOn" ${state.settings.guardSleepOn ? 'checked' : ''} style="accent-color:var(--accent);" />
+                Linha desacelerar <span style="font-size:10.5px;color:var(--text-faint);font-weight:500;">(todos os dias)</span>
+              </label>
+              <input type="time" id="cfgGsTime" class="text-input" style="max-width:110px;" value="${state.settings.guardSleepTime || '22:30'}" />
             </div>
           `;
-          card.querySelector('#cfgSnap').addEventListener('change', (e) => { state.settings.snapMinutes = Number(e.target.value); saveState(); renderAll(); });
-          card.querySelector('#cfgHourH').addEventListener('change', (e) => { state.settings.hourHeight = Number(e.target.value); saveState(); renderAll(); });
-          card.querySelector('#cfgWeekStart').addEventListener('change', (e) => { state.settings.weekStartsOnMonday = e.target.value === 'mon'; saveState(); renderAll(); });
-          card.querySelector('#cfgOceanBg').addEventListener('change', (e) => { state.settings.showOceanBg = e.target.checked; saveState(); renderAll(); });
+          card.querySelector('#cfgGlOn').addEventListener('change', (e) => { state.settings.guardLunchOn = e.target.checked; saveState(); renderAll(); });
+          card.querySelector('#cfgGlTime').addEventListener('change', (e) => { state.settings.guardLunchTime = e.target.value; saveState(); renderAll(); });
           card.querySelector('#cfgGwOn').addEventListener('change', (e) => { state.settings.guardWorkOn = e.target.checked; saveState(); renderAll(); });
           card.querySelector('#cfgGwTime').addEventListener('change', (e) => { state.settings.guardWorkTime = e.target.value; saveState(); renderAll(); });
           card.querySelector('#cfgGsOn').addEventListener('change', (e) => { state.settings.guardSleepOn = e.target.checked; saveState(); renderAll(); });
@@ -5392,9 +5592,98 @@
             document.getElementById('mEssential').checked = !!pr.essential;
             selectedModalIcon = pr.icon;
             renderModalIconPicker();
+            syncAllModalCustomSelects();
           });
           wrap.appendChild(btn);
         });
+      }
+
+      function closeAllCustomSelects(exceptEl = null) {
+        document.querySelectorAll('.cselect.open').forEach(cs => {
+          if (cs !== exceptEl) cs.classList.remove('open');
+        });
+      }
+
+      function renderCustomSelect(mountId, selectId, getDotColor = null, onPick = null) {
+        const mount = document.getElementById(mountId);
+        const sel = document.getElementById(selectId);
+        if (!mount || !sel) return;
+
+        const curVal = sel.value;
+        const curOpt = Array.from(sel.options).find(o => o.value === curVal) || sel.options[0];
+        const curText = curOpt ? curOpt.textContent : '';
+        const curDot = getDotColor ? getDotColor(curVal) : '';
+        const isPh = curVal === '';
+
+        mount.innerHTML = `
+          <button type="button" class="cselect-btn">
+            <span class="cselect-val${isPh ? ' is-placeholder' : ''}">
+              ${curDot ? `<span class="dot" style="background:${curDot};"></span>` : ''}
+              <span>${escapeHtml(curText)}</span>
+            </span>
+            <svg class="ico ico-sm cselect-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="cselect-menu"></div>
+        `;
+
+        const btn = mount.querySelector('.cselect-btn');
+        const menu = mount.querySelector('.cselect-menu');
+
+        Array.from(sel.options).forEach(opt => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `cselect-opt${opt.value === curVal ? ' active' : ''}`;
+          const dColor = getDotColor ? getDotColor(opt.value) : '';
+          row.innerHTML = `${dColor ? `<span class="dot" style="background:${dColor};"></span>` : ''}<span>${escapeHtml(opt.textContent)}</span>`;
+          row.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sel.value = opt.value;
+            mount.classList.remove('open');
+            renderCustomSelect(mountId, selectId, getDotColor, onPick);
+            if (onPick) onPick(opt.value);
+          });
+          menu.appendChild(row);
+        });
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !mount.classList.contains('open');
+          closeAllCustomSelects(mount);
+          mount.classList.toggle('open', willOpen);
+          if (willOpen) {
+            const act = menu.querySelector('.cselect-opt.active');
+            if (act) act.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      }
+
+      function syncAllModalCustomSelects() {
+        renderCustomSelect('csCat', 'mCat', (val) => {
+          const c = state.categories.find(x => x.id === val);
+          return c ? c.color : '';
+        });
+        renderCustomSelect('csProj', 'mProj', (val) => {
+          const p = getProject(val);
+          return p ? (p.color || getCategory(p.cat).color) : '';
+        });
+        renderCustomSelect('csStart', 'mStart', null, (val) => {
+          const dateInp = document.getElementById('mDate');
+          if (val && !dateInp.value && editingTarget && !editingTarget.isBase) {
+            dateInp.value = focusDayIso;
+          }
+          syncModalQuickButtons();
+        });
+        renderCustomSelect('csDur', 'mDur');
+        syncModalQuickButtons();
+      }
+
+      function syncModalQuickButtons() {
+        const dumpBtn = document.getElementById('btnSetDumpDate');
+        const noTimeBtn = document.getElementById('btnSetNoTime');
+        const dateVal = document.getElementById('mDate').value;
+        const startVal = document.getElementById('mStart').value;
+        if (dumpBtn) dumpBtn.classList.toggle('active', !dateVal);
+        if (noTimeBtn) noTimeBtn.classList.toggle('active', startVal === '');
       }
 
       function renderModalIconPicker() {
@@ -5410,7 +5699,14 @@
         noneBtn.addEventListener('click', () => { selectedModalIcon = ''; renderModalIconPicker(); });
         wrap.appendChild(noneBtn);
 
-        Object.entries(BLOCK_ICONS).forEach(([key, def]) => {
+        const keys = PICKER_ICON_KEYS.slice();
+        if (selectedModalIcon && BLOCK_ICONS[selectedModalIcon] && !keys.includes(selectedModalIcon)) {
+          keys.unshift(selectedModalIcon);
+        }
+
+        keys.forEach((key) => {
+          const def = BLOCK_ICONS[key];
+          if (!def) return;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `ico-opt${selectedModalIcon === key ? ' active' : ''}`;
@@ -5427,24 +5723,28 @@
           state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
 
         const daySel = document.getElementById('mDay');
+        const datePair = document.getElementById('mDatePair');
         const dateInp = document.getElementById('mDate');
+        const noTimeBtn = document.getElementById('btnSetNoTime');
         const dayLbl = document.getElementById('mDayLabel');
 
         if (isBase) {
           dayLbl.textContent = 'Dia da Semana Base';
           daySel.style.display = 'block';
-          dateInp.style.display = 'none';
+          datePair.style.display = 'none';
+          noTimeBtn.style.display = 'none';
           daySel.innerHTML = getOrderedDows().map(d => `<option value="${d}">${DOW_FULL[d]}</option>`).join('');
           daySel.value = String(selectedValue !== undefined && selectedValue !== null ? selectedValue : 1);
         } else {
-          dayLbl.textContent = 'Data (qualquer dia)';
+          dayLbl.textContent = 'Data';
           daySel.style.display = 'none';
-          dateInp.style.display = 'block';
+          datePair.style.display = 'flex';
+          noTimeBtn.style.display = 'inline-flex';
           dateInp.value = selectedValue || '';
         }
 
         const startSel = document.getElementById('mStart');
-        startSel.innerHTML = isBase ? '' : `<option value="">Sem horário</option>`;
+        startSel.innerHTML = isBase ? '' : `<option value="">Sem hora</option>`;
         for (let m = START_HOUR * 60; m < END_HOUR * 60; m += 15) {
           const opt = document.createElement('option');
           opt.value = String(m);
@@ -5500,11 +5800,13 @@
         renderModalIconPicker();
         tempSubtasks = [];
         renderModalSubtasks();
-        document.getElementById('mSubtasksField').style.display = isBase ? 'none' : 'flex';
-        document.getElementById('mQuickDayChips').style.display = isBase ? 'none' : 'flex';
+        document.getElementById('mSubtasksWrap').style.display = isBase ? 'none' : 'flex';
+        document.getElementById('mSubtasksField').style.display = 'none';
+        document.getElementById('subtasksToggleLabel').textContent = 'Subtarefas';
         document.getElementById('btnDeleteTask').style.display = 'none';
         document.getElementById('btnDuplicateTask').style.display = 'none';
         document.getElementById('btnToDump').style.display = 'none';
+        syncAllModalCustomSelects();
         document.getElementById('taskModal').classList.add('open');
         setTimeout(() => document.getElementById('mTitle').focus(), 40);
       }
@@ -5534,11 +5836,14 @@
         renderModalIconPicker();
         tempSubtasks = (!isBase && item.subtasks) ? JSON.parse(JSON.stringify(item.subtasks)) : [];
         renderModalSubtasks();
-        document.getElementById('mSubtasksField').style.display = isBase ? 'none' : 'flex';
-        document.getElementById('mQuickDayChips').style.display = isBase ? 'none' : 'flex';
+        const hasSubs = tempSubtasks.length > 0;
+        document.getElementById('mSubtasksWrap').style.display = isBase ? 'none' : 'flex';
+        document.getElementById('mSubtasksField').style.display = hasSubs ? 'flex' : 'none';
+        document.getElementById('subtasksToggleLabel').textContent = hasSubs ? `Subtarefas (${tempSubtasks.length})` : 'Subtarefas';
         document.getElementById('btnDeleteTask').style.display = 'inline-flex';
         document.getElementById('btnDuplicateTask').style.display = 'inline-flex';
         document.getElementById('btnToDump').style.display = (!isBase && item.date && !isFoundation(item)) ? 'inline-flex' : 'none';
+        syncAllModalCustomSelects();
         document.getElementById('taskModal').classList.add('open');
       }
 
@@ -6043,35 +6348,24 @@
         showToast('Movido para o Brain Dump', true);
       });
 
-      // Quick 1-tap Day & Time chips (iPhone & iPad friendly)
-      document.querySelectorAll('#mQuickDayChips .q-chip').forEach(ch => {
-        ch.addEventListener('click', () => {
-          const dateInp = document.getElementById('mDate');
-          const mode = ch.dataset.qday;
-          if (mode === 'dump') {
-            dateInp.value = '';
-            document.getElementById('mStart').value = '';
-          } else if (mode === 'today') {
-            dateInp.value = todayIso;
-          } else if (mode === 'tomorrow') {
-            dateInp.value = toISO(addDays(todayDate, 1));
-          } else if (mode === 'nextweek') {
-            const baseD = dateInp.value ? fromISO(dateInp.value) : todayDate;
-            dateInp.value = toISO(addDays(baseD, 7));
-          }
-        });
+      // Botões limpos de Dump, Sem hora e Subtarefas expansíveis no modal
+      document.getElementById('btnSetDumpDate').addEventListener('click', () => {
+        document.getElementById('mDate').value = '';
+        document.getElementById('mStart').value = '';
+        syncAllModalCustomSelects();
       });
-      document.querySelectorAll('#mQuickTimeChips .q-chip').forEach(ch => {
-        ch.addEventListener('click', () => {
-          const val = ch.dataset.qtime;
-          const startSel = document.getElementById('mStart');
-          const dateInp = document.getElementById('mDate');
-          if (val && !dateInp.value && editingTarget && !editingTarget.isBase) {
-            dateInp.value = focusDayIso;
-          }
-          startSel.value = val;
-        });
+      document.getElementById('mDate').addEventListener('change', syncModalQuickButtons);
+      document.getElementById('btnSetNoTime').addEventListener('click', () => {
+        document.getElementById('mStart').value = '';
+        syncAllModalCustomSelects();
       });
+      document.getElementById('btnToggleSubtasks').addEventListener('click', () => {
+        const f = document.getElementById('mSubtasksField');
+        const opening = f.style.display === 'none';
+        f.style.display = opening ? 'flex' : 'none';
+        if (opening) document.getElementById('mSubInput').focus();
+      });
+      document.addEventListener('click', () => closeAllCustomSelects());
 
       // Modal Projeto
       document.getElementById('btnNewProject').addEventListener('click', () => openProjectModal(null));
