@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Planner" />
   <meta name="theme-color" content="#F3FAF6" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.jpeg" />
-<link rel="icon" type="image/png" href="icon.jpeg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
   <title>Planner</title>
   <style>
     :root {
@@ -66,17 +67,30 @@
       font-size: 13px;
       line-height: 1.38;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      -webkit-touch-callout: none;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    input, textarea, select {
+    input, textarea {
       font-family: inherit;
       font-size: inherit;
       color: inherit;
       user-select: text;
       -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     body.is-dragging, body.is-dragging * {
@@ -189,23 +203,84 @@
     }
 
     .week-label {
-      font-size: 12.5px;
-      font-weight: 650;
-      color: var(--text-primary);
-      padding: 0 6px;
+      padding: 1px 8px;
       white-space: nowrap;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 0px;
+      min-width: 96px;
     }
 
-    .wk-tag {
-      font-size: 10.5px;
+    .wk-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-faint);
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      text-transform: lowercase;
+    }
+
+    .wk-dates {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .undo-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
       font-weight: 700;
-      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      border: 1px solid transparent;
+    }
+    .undo-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+    .undo-btn:disabled { opacity: 0.34; cursor: default; }
+    .undo-count {
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
       background: var(--accent-soft);
-      padding: 1px 5px;
-      border-radius: 5px;
+      color: var(--accent-hover);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .undo-btn:disabled .undo-count { background: var(--bg-app); color: var(--text-faint); }
+
+    .overdue-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 99px;
+      background: #FFF6E8;
+      border: 1px solid #EED3A7;
+      color: #8A5A12;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .overdue-pill.show { display: inline-flex; }
+    .overdue-pill:hover { background: #FDECD2; }
+    .overdue-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #D48A1C;
     }
 
     .btn-ghost-sm {
@@ -473,11 +548,54 @@
     .dump-add {
       padding: 8px 10px;
       border-bottom: 1px solid var(--border-soft);
-      background: var(--bg-subtle);
+      background: var(--bg-panel);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 0px;
       flex-shrink: 0;
+    }
+    .dump-capsule {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 6px 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .dump-add:focus-within .dump-capsule,
+    .dump-add.expanded .dump-capsule {
+      background: var(--bg-panel);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .dump-capsule input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 12.5px;
+      min-width: 0;
+      height: 100%;
+    }
+    .dump-capsule input::placeholder { color: var(--text-faint); }
+    .dump-extra {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transition: max-height 0.18s ease, opacity 0.16s ease, margin-top 0.16s ease;
+    }
+    .dump-add:focus-within .dump-extra,
+    .dump-add.expanded .dump-extra {
+      max-height: 36px;
+      opacity: 1;
+      margin-top: 7px;
     }
 
     .input-row { display: flex; align-items: center; gap: 5px; }
@@ -562,22 +680,22 @@
     }
     .dump-list.drop-target-active { background: rgba(37, 138, 110, 0.05); }
 
-    /* Cartão de Tarefa Pastel */
+    /* Cartão de Tarefa Pastel (respiro Ellie) */
     .task-card {
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--c-bd, var(--border));
       background: var(--c-bg, var(--bg-panel));
       color: var(--c-tx, var(--text-body));
-      padding: 7px 9px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       cursor: grab;
-      box-shadow: var(--shadow-xs);
+      box-shadow: 0 1px 2px rgba(23, 63, 52, 0.03);
       transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
       touch-action: pan-y;
     }
-    .task-card:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .task-card:hover { box-shadow: 0 4px 12px rgba(23, 63, 52, 0.07); transform: translateY(-1px); }
     .task-card.is-dragging-source { opacity: 0.32; transform: scale(0.98); }
     .task-card.done { opacity: 0.5; }
     .task-card.done .tc-title { text-decoration: line-through; }
@@ -730,71 +848,92 @@
     .view-panel { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
     .view-panel.active { display: flex; }
 
-    /* === VISÃO 1: TAREFAS === */
+    /* === VISÃO 1: TAREFAS (superfície limpa estilo Ellie, sem caixas dentro de caixas) === */
     .tasks-board-scroll {
       flex: 1;
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 12px;
+      padding: 0 6px;
       display: flex;
-      gap: 10px;
+      gap: 0;
       align-items: stretch;
+      background: var(--bg-panel);
     }
 
     .day-tasks-col {
-      flex: 1 0 218px;
-      max-width: 280px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      flex: 1 0 232px;
+      max-width: 300px;
+      background: transparent;
+      border-right: 1px solid var(--border-soft);
       display: flex;
       flex-direction: column;
       min-height: 0;
       overflow: hidden;
-      box-shadow: var(--shadow-xs);
+      padding: 6px 10px 0;
+      transition: background 0.15s;
     }
-    .day-tasks-col.is-today { border-color: #A7DAC7; }
-    .day-tasks-col.is-focus-day { box-shadow: 0 0 0 1.5px rgba(37, 138, 110, 0.35); }
+    .day-tasks-col:last-child { border-right: none; }
+    .day-tasks-col.is-today { background: rgba(243, 250, 246, 0.55); }
+    .day-tasks-col.is-focus-day .dtc-dow { color: var(--accent); }
 
     .dtc-head {
-      padding: 10px 10px 8px;
-      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 4px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       cursor: pointer;
+      border-radius: 8px;
     }
     .dtc-head:hover { background: var(--bg-subtle); }
-    .dtc-day-title { display: flex; align-items: baseline; gap: 5px; }
-    .dtc-dow { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
-    .dtc-date { font-size: 12px; font-weight: 600; color: var(--text-muted); }
-    .day-tasks-col.is-today .dtc-date { color: var(--accent); font-weight: 700; }
-
-    .dtc-add-row { padding: 7px 8px; border-bottom: 1px solid var(--border-soft); background: var(--bg-subtle); }
-    .dtc-add-input {
-      width: 100%;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      background: transparent;
-      font-size: 12px;
-      outline: none;
+    .dtc-day-title { display: flex; align-items: baseline; gap: 6px; }
+    .dtc-dow { font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+    .dtc-date { font-size: 13.5px; font-weight: 500; color: var(--text-faint); }
+    .dtc-today-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-left: 2px;
     }
-    .dtc-add-input:focus { background: var(--bg-panel); border-color: var(--accent); }
+
+    .dtc-add-row { padding: 2px 0 10px; }
+    .dtc-capsule {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 35px;
+      padding: 0 7px 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .dtc-capsule:focus-within {
+      background: var(--bg-panel);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .dtc-add-input {
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      outline: none;
+      min-width: 0;
+    }
     .dtc-add-input::placeholder { color: var(--text-faint); }
 
     .dtc-list {
       flex: 1;
       overflow-y: auto;
-      padding: 8px;
+      padding: 2px 1px 18px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
-    .dtc-list.drop-target-active { background: rgba(37, 138, 110, 0.05); }
-    .dtc-empty { padding: 20px 8px; text-align: center; font-size: 11.5px; color: var(--text-faint); }
+    .dtc-list.drop-target-active { background: rgba(37, 138, 110, 0.05); border-radius: 10px; }
+    .dtc-empty { padding: 22px 8px; text-align: center; font-size: 11.5px; color: var(--text-faint); }
 
     /* === VISÃO 2: CALENDÁRIO SEMANAL (e Editor Visual da Semana Base) === */
     .cal-scroll { flex: 1; overflow: auto; background: var(--bg-panel); }
@@ -1461,10 +1600,118 @@
 
     @media (max-width: 1080px) { :root { --left-w: 248px; --right-w: 256px; } }
 
+
+    /* Linha do Horário Atual ("Agora") */
+    .now-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #DF5A5A;
+      z-index: 16;
+      pointer-events: none;
+      box-shadow: 0 0 6px rgba(223, 90, 90, 0.35);
+    }
+    .now-line::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #DF5A5A;
+    }
+    .now-time-tag {
+      position: absolute;
+      right: 4px;
+      top: -15px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: #DF5A5A;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick chips no modal (agendamento 1 toque p/ iPhone) */
+    .quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .q-chip {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .q-chip:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--text-primary); }
+
+    /* Lista de pendências de dias anteriores */
+    .overdue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .overdue-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--c-bd, var(--border));
+      background: var(--c-bg, var(--bg-subtle));
+      color: var(--c-tx, var(--text-body));
+    }
+    .overdue-info { flex: 1; min-width: 0; cursor: pointer; }
+    .overdue-title { font-size: 12.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .overdue-sub { font-size: 10.5px; opacity: 0.78; }
+    .overdue-act {
+      height: 25px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .overdue-act:hover { background: #FFFFFF; }
+
+    /* Toast com botão Desfazer */
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast.show { pointer-events: auto; }
+    .toast-undo-btn {
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .toast-undo-btn:hover { background: rgba(255, 255, 255, 0.30); }
+
     @media (max-width: 820px) {
       .topbar { padding: 0 8px; gap: 5px; }
       .tb-center, .hide-mob { display: none !important; }
       .brand span { display: none; }
+      .text-input, .dtc-add-input, .dump-capsule input, .therapy-textarea, select.text-input {
+        font-size: 16px !important;
+      }
       .left-pane, .right-pane {
         position: absolute;
         inset: 0;
@@ -1508,6 +1755,10 @@
         </div>
 
         <span class="pill-status" id="minimalPill">Mínima</span>
+        <button class="overdue-pill" id="overduePill" title="Ver pendências de dias anteriores">
+          <span class="overdue-dot"></span>
+          <span id="overduePillText">0 pendentes</span>
+        </button>
       </div>
 
       <nav class="tb-center" aria-label="Visões">
@@ -1528,23 +1779,9 @@
       </nav>
 
       <div class="tb-right">
-        <div class="split-btn hide-mob">
-          <button id="btnApplyBase" title="Aplicar sua Semana Base nesta semana">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Semana Base</span>
-          </button>
-          <span class="split-sep"></span>
-          <button id="btnEnterBaseEditor" title="Editar Semana Base visualmente no calendário" style="padding:0 7px;">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-          </button>
-        </div>
-
-        <button class="icon-btn" id="btnOpenSettings" title="Personalizar (Categorias & Cores, Grade)">
-          <svg class="ico" viewBox="0 0 24 24">
-            <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="#FFFFFF"/>
-            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#FFFFFF"/>
-            <line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2" fill="#FFFFFF"/>
-          </svg>
+        <button class="undo-btn" id="btnUndo" title="Desfazer (Ctrl/Cmd + Z)" disabled>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          <span class="undo-count" id="undoCount">0</span>
         </button>
 
         <button class="icon-btn" id="btnOpenSync" title="Sincronização e Backup">
@@ -1602,11 +1839,12 @@
               </span>
               <span class="dd-badge" id="tagMinimal">OFF</span>
             </button>
-            <button class="dd-item" id="menuRollover">
+            <button class="dd-item" id="menuOverdue">
               <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
-                Mover pendentes p/ hoje
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="15.8" r="0.6" fill="currentColor"/></svg>
+                Pendências anteriores
               </span>
+              <span class="dd-badge" id="tagOverdue">0</span>
             </button>
 
             <div class="dd-div"></div>
@@ -1666,13 +1904,13 @@
         </div>
 
         <form class="dump-add" id="dumpForm">
-          <div class="input-row">
-            <input type="text" id="dumpInput" class="text-input" placeholder="+ Adicionar tarefa" autocomplete="off" />
-            <button type="submit" class="btn btn-primary" style="height:31px;width:31px;padding:0;" title="Adicionar">
+          <div class="dump-capsule">
+            <input type="text" id="dumpInput" placeholder="+ Adicionar tarefa" autocomplete="off" />
+            <button type="submit" class="icon-btn" style="width:24px;height:24px;color:var(--accent);" title="Adicionar">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
           </div>
-          <div class="input-row">
+          <div class="dump-extra">
             <select id="dumpCat" class="select-xs" style="flex:1;"></select>
             <select id="dumpDur" class="select-xs" style="width:62px;">
               <option value="15">0:15</option>
@@ -1834,10 +2072,21 @@
           <div class="field">
             <label id="mDayLabel">Dia</label>
             <select id="mDay" class="text-input"></select>
+            <div class="quick-chips" id="mQuickDayChips">
+              <button type="button" class="q-chip" data-qday="today">Hoje</button>
+              <button type="button" class="q-chip" data-qday="tomorrow">Amanhã</button>
+              <button type="button" class="q-chip" data-qday="dump">Dump</button>
+            </div>
           </div>
           <div class="field">
             <label>Início (15 em 15m)</label>
             <select id="mStart" class="text-input"></select>
+            <div class="quick-chips" id="mQuickTimeChips">
+              <button type="button" class="q-chip" data-qtime="480">08:00</button>
+              <button type="button" class="q-chip" data-qtime="780">13:00</button>
+              <button type="button" class="q-chip" data-qtime="1140">19:00</button>
+              <button type="button" class="q-chip" data-qtime="">Sem hora</button>
+            </div>
           </div>
         </div>
 
@@ -2023,6 +2272,47 @@
       <div class="modal-foot">
         <span id="syncStatusText" style="font-size:11px;color:var(--text-faint);">Salvo localmente</span>
         <button class="btn btn-outline" id="closeSyncFooter">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PENDÊNCIAS DE DIAS ANTERIORES (organização manual, sem mover sozinho) -->
+  <div class="modal-backdrop" id="overdueModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <div class="modal-title">Pendências de dias anteriores</div>
+        <button class="icon-btn" id="closeOverdueModal">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-muted);">
+          Toque em uma tarefa para escolher o dia/horário que preferir, conclua ou envie para o Brain Dump.
+        </div>
+        <div class="overdue-list" id="overdueList"></div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:11px;color:var(--text-faint);" id="overdueCountFooter">0 itens</span>
+        <button class="btn btn-outline" id="closeOverdueFooter">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO IN-APP (substitui confirm() nativo do iOS) -->
+  <div class="modal-backdrop" id="confirmModal" style="z-index:260;">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-head">
+        <div class="modal-title" id="confirmTitle">Confirmar</div>
+      </div>
+      <div class="modal-body">
+        <div id="confirmMessage" style="font-size:13px;color:var(--text-body);line-height:1.45;"></div>
+      </div>
+      <div class="modal-foot">
+        <span></span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline" id="btnConfirmCancel">Cancelar</button>
+          <button class="btn btn-primary" id="btnConfirmOk">Confirmar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2377,8 +2667,11 @@
       /* ========================================
          ESTADO GLOBAL
          ======================================== */
-      const todayDate = new Date();
-      const todayIso = toISO(todayDate);
+      let todayDate = new Date();
+      let todayIso = toISO(todayDate);
+
+      const MAX_UNDO = 30;
+      let undoStack = [];
 
       let state = loadState();
       let currentView = 'tasks'; // 'tasks' | 'calendar' | 'projects'
@@ -2441,7 +2734,7 @@
             guardSleepTime: '22:30',
             leftOpen: true,
             rightOpen: true,
-            syncUrl: ''
+            syncUrl: localStorage.getItem(SYNC_URL_KEY) || ''
           },
           categories: defaultCategories(),
           baseTemplate: baseTpl,
@@ -2452,22 +2745,104 @@
         };
       }
 
+      function snapshotState() {
+        return JSON.stringify({
+          tasks: state.tasks,
+          projects: state.projects,
+          categories: state.categories,
+          baseTemplate: state.baseTemplate,
+          therapyNotes: state.therapyNotes
+        });
+      }
+
+      function updateUndoUI() {
+        const btn = document.getElementById('btnUndo');
+        const cnt = document.getElementById('undoCount');
+        if (!btn || !cnt) return;
+        const n = undoStack.length;
+        cnt.textContent = String(n);
+        btn.disabled = n === 0;
+        btn.title = n ? `Desfazer (${n} ações disponíveis · Ctrl/Cmd+Z)` : 'Nada para desfazer';
+      }
+
+      function pushUndo(label = '') {
+        const snap = snapshotState();
+        if (undoStack.length && undoStack[undoStack.length - 1].snap === snap) return;
+        undoStack.push({ snap, label });
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        updateUndoUI();
+      }
+
+      function performUndo() {
+        if (!undoStack.length) return showToast('Nada para desfazer');
+        const entry = undoStack.pop();
+        try {
+          const restored = JSON.parse(entry.snap);
+          state.tasks = restored.tasks;
+          state.projects = restored.projects;
+          state.categories = restored.categories;
+          state.baseTemplate = restored.baseTemplate;
+          state.therapyNotes = restored.therapyNotes;
+          saveState();
+          renderAll();
+          updateUndoUI();
+          showToast(entry.label ? `Desfeito: ${entry.label}` : 'Ação desfeita');
+        } catch {
+          updateUndoUI();
+        }
+      }
+
+      /* Diálogo de confirmação próprio (sem confirm() nativo) */
+      let pendingConfirmCb = null;
+      function openConfirm({ title = 'Confirmar', message, okLabel = 'Confirmar', danger = false, onConfirm }) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('btnConfirmOk');
+        okBtn.textContent = okLabel;
+        okBtn.className = danger ? 'btn btn-danger-soft' : 'btn btn-primary';
+        pendingConfirmCb = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function refreshTodayIfNeeded() {
+        const now = new Date();
+        const nextIso = toISO(now);
+        if (nextIso !== todayIso) {
+          const wasOnToday = focusDayIso === todayIso;
+          todayDate = now;
+          todayIso = nextIso;
+          if (wasOnToday) focusDayIso = todayIso;
+          renderAll();
+          return true;
+        }
+        return false;
+      }
+
       let syncTimer = null;
       function saveState(cloud = true) {
         state.updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (cloud && state.settings.syncUrl) {
+        if (cloud && getSyncUrl()) {
           clearTimeout(syncTimer);
           syncTimer = setTimeout(pushToCloud, 1200);
         }
       }
 
-      function showToast(msg) {
+      function showToast(msg, withUndo = false) {
         const el = document.getElementById('toast');
-        el.textContent = msg;
+        el.innerHTML = `<span>${escapeHtml(msg)}</span>` +
+          (withUndo && undoStack.length ? `<button type="button" class="toast-undo-btn" id="toastUndoBtn">Desfazer</button>` : '');
+        const uBtn = el.querySelector('#toastUndoBtn');
+        if (uBtn) {
+          uBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            el.classList.remove('show');
+            performUndo();
+          });
+        }
         el.classList.add('show');
         clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.remove('show'), 2100);
+        el._t = setTimeout(() => el.classList.remove('show'), withUndo ? 4200 : 2100);
       }
 
       function getHourPx() { return Number(state.settings.hourHeight) || 64; }
@@ -2723,6 +3098,15 @@
         ghost.style.top = Math.min(window.innerHeight - 44, Math.max(8, clientY - 18)) + 'px';
 
         const elUnder = document.elementFromPoint(clientX, clientY);
+        if (elUnder) {
+          const scroller = elUnder.closest('.cal-scroll, .timebox-scroll, .dtc-list, .dump-list');
+          if (scroller) {
+            const sr = scroller.getBoundingClientRect();
+            const edge = 52;
+            if (clientY < sr.top + edge) scroller.scrollBy(0, -14);
+            else if (clientY > sr.bottom - edge) scroller.scrollBy(0, 14);
+          }
+        }
         clearDropVisuals();
         activeDrag.target = null;
         if (!elUnder) return;
@@ -2795,6 +3179,7 @@
         activeDrag = null;
 
         if (!drag.target) return;
+        pushUndo('mover bloco');
         const item = drag.item;
 
         if (drag.target.type === 'base-timeline') {
@@ -2867,14 +3252,16 @@
 
         const weekDates = getVisibleWeekDates();
         renderWeekLabel(weekDates);
+        renderOverdueStatus();
         renderCategorySelectorsAndFilters();
         renderBrainDump();
         renderMiniCalendar(weekDates);
-        renderTasksView(weekDates);
-        renderCalendarView(weekDates);
+        if (currentView === 'tasks') renderTasksView(weekDates);
+        else if (currentView === 'calendar' || isEditingBase) renderCalendarView(weekDates);
+        else if (currentView === 'projects') renderProjectsView();
         renderTimeboxPane();
-        renderProjectsView();
-        setSyncDot(state.settings.syncUrl ? 'ok' : '');
+        updateUndoUI();
+        setSyncDot(getSyncUrl() ? 'ok' : '');
       }
 
       function renderWeekLabel(dates) {
@@ -2882,7 +3269,82 @@
         const wk = getWeekNumber(a);
         const m1 = MONTHS_SHORT[a.getMonth()], m2 = MONTHS_SHORT[b.getMonth()];
         const txt = m1 === m2 ? `${a.getDate()}–${b.getDate()} ${m1}` : `${a.getDate()} ${m1} – ${b.getDate()} ${m2}`;
-        document.getElementById('weekLabel').innerHTML = `<span class="wk-tag">S${wk}</span><span>${txt}</span>`;
+        document.getElementById('weekLabel').innerHTML = `<span class="wk-sub">semana ${wk}</span><span class="wk-dates">${txt}</span>`;
+      }
+
+      function getOverdueTasks() {
+        return state.tasks
+          .filter(t => t.date && t.date < todayIso && !t.done && !isFoundation(t))
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.start || 0) - (b.start || 0));
+      }
+
+      function renderOverdueStatus() {
+        const list = getOverdueTasks();
+        const n = list.length;
+        const pill = document.getElementById('overduePill');
+        const pillTxt = document.getElementById('overduePillText');
+        const badge = document.getElementById('tagOverdue');
+        if (pill && pillTxt) {
+          pill.classList.toggle('show', n > 0 && !isEditingBase);
+          pillTxt.textContent = n === 1 ? '1 pendente anterior' : `${n} pendentes anteriores`;
+        }
+        if (badge) {
+          badge.textContent = String(n);
+          badge.classList.toggle('on', n > 0);
+        }
+      }
+
+      function openOverdueModal() {
+        moreDrop.classList.remove('open');
+        const list = getOverdueTasks();
+        const wrap = document.getElementById('overdueList');
+        const foot = document.getElementById('overdueCountFooter');
+        foot.textContent = list.length === 1 ? '1 pendência' : `${list.length} pendências`;
+        wrap.innerHTML = '';
+
+        if (!list.length) {
+          wrap.innerHTML = `<div style="padding:18px 8px;text-align:center;font-size:12.5px;color:var(--text-faint);">Tudo em dia — nenhuma pendência de dias anteriores.</div>`;
+        } else {
+          list.forEach(t => {
+            const d = fromISO(t.date);
+            const cat = getCategory(t.cat);
+            const row = document.createElement('div');
+            row.className = 'overdue-item';
+            applyColorVars(row, getTaskColor(t));
+            row.innerHTML = `
+              <button class="chk" title="Concluir">${CHECK_SVG}</button>
+              <div class="overdue-info">
+                <div class="overdue-title">${escapeHtml(t.title)}</div>
+                <div class="overdue-sub">${DOW_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} · ${escapeHtml(cat.name)} · ${formatDurClock(t.dur)}</div>
+              </div>
+              <button class="overdue-act" data-act="dump" title="Enviar ao Brain Dump">Dump</button>
+              <button class="overdue-act" data-act="edit" title="Escolher dia/horário">Organizar</button>
+            `;
+            row.querySelector('.chk').addEventListener('click', () => {
+              pushUndo('concluir tarefa');
+              t.done = true;
+              saveState();
+              renderAll();
+              openOverdueModal();
+            });
+            row.querySelector('[data-act="dump"]').addEventListener('click', () => {
+              pushUndo('enviar ao Brain Dump');
+              t.date = null;
+              t.start = null;
+              saveState();
+              renderAll();
+              openOverdueModal();
+            });
+            const openEdit = () => {
+              document.getElementById('overdueModal').classList.remove('open');
+              openEditModal({ isBase: false, id: t.id });
+            };
+            row.querySelector('.overdue-info').addEventListener('click', openEdit);
+            row.querySelector('[data-act="edit"]').addEventListener('click', openEdit);
+            wrap.appendChild(row);
+          });
+        }
+        document.getElementById('overdueModal').classList.add('open');
       }
 
       function renderCategorySelectorsAndFilters() {
@@ -2941,7 +3403,7 @@
           <div class="tc-meta">${meta.join('')}</div>
         `;
 
-        card.querySelector('.chk').addEventListener('click', (e) => { e.stopPropagation(); t.done = !t.done; saveState(); renderAll(); });
+        card.querySelector('.chk').addEventListener('click', (e) => { e.stopPropagation(); pushUndo('marcar tarefa'); t.done = !t.done; saveState(); renderAll(); });
         card.addEventListener('click', (e) => {
           if (Date.now() < suppressClickUntil) return;
           e.stopPropagation();
@@ -3041,11 +3503,14 @@
               <div class="dtc-day-title">
                 <span class="dtc-dow">${DOW_SHORT[d.getDay()]}</span>
                 <span class="dtc-date">${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</span>
+                ${iso === todayIso ? '<span class="dtc-today-tag">Hoje</span>' : ''}
               </div>
-              <span class="time-pill ${cap.over ? 'over-cap' : ''}" title="${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} livres (fora sono e trabalho)">${cap.text}</span>
             </div>
             <div class="dtc-add-row">
-              <input type="text" class="dtc-add-input" placeholder="+ Adicionar tarefa" />
+              <div class="dtc-capsule">
+                <input type="text" class="dtc-add-input" placeholder="+ Adicionar tarefa" />
+                <span class="time-pill ${cap.over ? 'over-cap' : ''}" title="${formatDurClock(cap.planned)} planejadas / ${formatDurClock(cap.available)} livres (fora sono e trabalho)">${cap.text}</span>
+              </div>
             </div>
             <div class="dtc-list" data-list-type="day" data-date="${iso}"></div>
           `;
@@ -3055,6 +3520,7 @@
           const inp = col.querySelector('.dtc-add-input');
           inp.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && inp.value.trim()) {
+              pushUndo('nova tarefa');
               const maxOrd = visibleTasks.reduce((m, x) => Math.max(m, x.order || 0), 0);
               const defCat = state.categories.find(c => c.role === 'task') || state.categories[0];
               state.tasks.push({
@@ -3323,7 +3789,7 @@
 
           const chkBtn = el.querySelector('.chk');
           if (chkBtn) {
-            chkBtn.addEventListener('click', (e) => { e.stopPropagation(); t.done = !t.done; saveState(); renderAll(); });
+            chkBtn.addEventListener('click', (e) => { e.stopPropagation(); pushUndo('marcar bloco'); t.done = !t.done; saveState(); renderAll(); });
           }
 
           el.addEventListener('click', (e) => {
@@ -3345,12 +3811,41 @@
         const regLayout = computeOverlap(regularItems);
         regularItems.forEach((t, i) => renderBlock(t, regLayout[i]));
 
+        // Linha do horário atual ("Agora") no dia de hoje
+        if (!isBase && iso === todayIso) {
+          const nowLine = document.createElement('div');
+          nowLine.className = 'now-line';
+          nowLine.dataset.nowLine = 'true';
+          nowLine.innerHTML = `<span class="now-time-tag"></span>`;
+          lane.appendChild(nowLine);
+          positionNowLineEl(nowLine);
+        }
+
         return lane;
+      }
+
+      function positionNowLineEl(el) {
+        const now = new Date();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        if (mins < START_HOUR * 60 || mins > END_HOUR * 60) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'block';
+        el.style.top = (((mins - START_HOUR * 60) / 60) * getHourPx()) + 'px';
+        const tag = el.querySelector('.now-time-tag');
+        if (tag) tag.textContent = formatHHMM(mins);
+      }
+
+      function updateAllNowLines() {
+        refreshTodayIfNeeded();
+        document.querySelectorAll('[data-now-line]').forEach(positionNowLineEl);
       }
 
       function startResize(e, item, el, edge) {
         e.stopPropagation();
         e.preventDefault();
+        const preSnap = snapshotState();
         document.body.classList.add('is-resizing');
         const hourPx = getHourPx();
         const snap = getSnapMin();
@@ -3383,6 +3878,11 @@
           window.removeEventListener('pointercancel', onUp);
           document.body.classList.remove('is-resizing');
           suppressClickUntil = Date.now() + 260;
+          if (item.start !== origStart || item.dur !== origDur) {
+            undoStack.push({ snap: preSnap, label: 'redimensionar' });
+            if (undoStack.length > MAX_UNDO) undoStack.shift();
+            updateUndoUI();
+          }
           saveState();
           renderAll();
         };
@@ -3393,20 +3893,44 @@
       }
 
       function computeOverlap(list) {
+        const n = list.length;
         const out = list.map(() => ({ col: 0, cols: 1 }));
-        for (let i = 0; i < list.length; i++) {
-          const a = list[i], aEnd = a.start + a.dur;
-          const grp = [i];
-          for (let j = 0; j < list.length; j++) {
-            if (i === j) continue;
-            const b = list[j], bEnd = b.start + b.dur;
-            if (a.start < bEnd && b.start < aEnd) grp.push(j);
-          }
-          if (grp.length > 1) {
-            grp.sort((x, y) => x - y);
-            out[i] = { col: grp.indexOf(i) % 2, cols: 2 };
+        if (n <= 1) return out;
+        // Agrupa componentes conectados de intervalos que se sobrepõem
+        let cluster = [];
+        let clusterEnd = -1;
+        const flushCluster = () => {
+          if (cluster.length <= 1) { cluster = []; return; }
+          const colEnds = [];
+          cluster.forEach(idx => {
+            const ev = list[idx];
+            let placed = -1;
+            for (let c = 0; c < colEnds.length; c++) {
+              if (colEnds[c] <= ev.start) { placed = c; break; }
+            }
+            if (placed === -1) { placed = colEnds.length; colEnds.push(ev.start + ev.dur); }
+            else colEnds[placed] = ev.start + ev.dur;
+            out[idx].col = placed;
+          });
+          const totalCols = colEnds.length;
+          cluster.forEach(idx => { out[idx].cols = totalCols; });
+          cluster = [];
+        };
+        for (let i = 0; i < n; i++) {
+          const ev = list[i];
+          if (!cluster.length) {
+            cluster = [i];
+            clusterEnd = ev.start + ev.dur;
+          } else if (ev.start < clusterEnd) {
+            cluster.push(i);
+            clusterEnd = Math.max(clusterEnd, ev.start + ev.dur);
+          } else {
+            flushCluster();
+            cluster = [i];
+            clusterEnd = ev.start + ev.dur;
           }
         }
+        flushCluster();
         return out;
       }
 
@@ -3494,11 +4018,20 @@
           if (tagEl) applyColorVars(tagEl, pColor);
           card.querySelector('[data-edit-proj]').addEventListener('click', () => openProjectModal(proj.id));
           card.querySelector('[data-del-proj]').addEventListener('click', () => {
-            if (!confirm(`Remover o projeto "${proj.name}"?`)) return;
-            state.projects = state.projects.filter(p => p.id !== proj.id);
-            state.tasks.forEach(t => { if (t.projectId === proj.id) t.projectId = null; });
-            saveState();
-            renderAll();
+            openConfirm({
+              title: 'Remover projeto',
+              message: `Remover "${proj.name}"? As tarefas vinculadas continuam salvas.`,
+              okLabel: 'Remover',
+              danger: true,
+              onConfirm: () => {
+                pushUndo('remover projeto');
+                state.projects = state.projects.filter(p => p.id !== proj.id);
+                state.tasks.forEach(t => { if (t.projectId === proj.id) t.projectId = null; });
+                saveState();
+                renderAll();
+                showToast('Projeto removido', true);
+              }
+            });
           });
 
           const tList = card.querySelector('.proj-tasks-list');
@@ -3517,7 +4050,7 @@
                 <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">${escapeHtml(t.title)}</span>
                 <span class="proj-task-where">${where}</span>
               `;
-              row.querySelector('.chk').addEventListener('click', (e) => { e.stopPropagation(); t.done = !t.done; saveState(); renderAll(); });
+              row.querySelector('.chk').addEventListener('click', (e) => { e.stopPropagation(); pushUndo('marcar tarefa'); t.done = !t.done; saveState(); renderAll(); });
               row.addEventListener('click', () => openEditModal({ isBase: false, id: t.id }));
               tList.appendChild(row);
             });
@@ -3624,15 +4157,24 @@
               delBtn.addEventListener('click', () => {
                 const taskCats = state.categories.filter(c => c.role === 'task');
                 if (taskCats.length <= 1) return showToast('Mantenha ao menos 1 categoria de tarefa.');
-                if (!confirm(`Excluir "${cat.name}"?`)) return;
-                state.categories = state.categories.filter(c => c.id !== cat.id);
-                const fallback = state.categories.find(c => c.role === 'task').id;
-                state.tasks.forEach(t => { if (t.cat === cat.id) t.cat = fallback; });
-                state.projects.forEach(p => { if (p.cat === cat.id) p.cat = fallback; });
-                state.baseTemplate.forEach(b => { if (b.cat === cat.id) b.cat = fallback; });
-                saveState();
-                renderAll();
-                renderSettingsModal();
+                openConfirm({
+                  title: 'Excluir categoria',
+                  message: `Excluir "${cat.name}"? Os itens dela serão movidos para outra categoria.`,
+                  okLabel: 'Excluir',
+                  danger: true,
+                  onConfirm: () => {
+                    pushUndo('excluir categoria');
+                    state.categories = state.categories.filter(c => c.id !== cat.id);
+                    const fallback = state.categories.find(c => c.role === 'task').id;
+                    state.tasks.forEach(t => { if (t.cat === cat.id) t.cat = fallback; });
+                    state.projects.forEach(p => { if (p.cat === cat.id) p.cat = fallback; });
+                    state.baseTemplate.forEach(b => { if (b.cat === cat.id) b.cat = fallback; });
+                    saveState();
+                    renderAll();
+                    renderSettingsModal();
+                    showToast('Categoria excluída', true);
+                  }
+                });
               });
             }
 
@@ -3815,6 +4357,7 @@
         tempSubtasks = [];
         renderModalSubtasks();
         document.getElementById('mSubtasksField').style.display = isBase ? 'none' : 'flex';
+        document.getElementById('mQuickDayChips').style.display = isBase ? 'none' : 'flex';
         document.getElementById('btnDeleteTask').style.display = 'none';
         document.getElementById('btnToDump').style.display = 'none';
         document.getElementById('taskModal').classList.add('open');
@@ -3845,6 +4388,7 @@
         tempSubtasks = (!isBase && item.subtasks) ? JSON.parse(JSON.stringify(item.subtasks)) : [];
         renderModalSubtasks();
         document.getElementById('mSubtasksField').style.display = isBase ? 'none' : 'flex';
+        document.getElementById('mQuickDayChips').style.display = isBase ? 'none' : 'flex';
         document.getElementById('btnDeleteTask').style.display = 'inline-flex';
         document.getElementById('btnToDump').style.display = (!isBase && item.date && !isFoundation(item)) ? 'inline-flex' : 'none';
         document.getElementById('taskModal').classList.add('open');
@@ -3883,13 +4427,25 @@
       function applyBaseWeek() {
         const weekDates = getVisibleWeekDates();
         const weekSet = new Set(weekDates.map(toISO));
+        const run = () => {
+          pushUndo('aplicar Semana Base');
+          state.tasks = state.tasks.filter(t => !(t.date && weekSet.has(t.date) && (t.fixed || isFoundation(t))));
+          state.tasks.push(...instantiateBaseWeek(weekDates, state.baseTemplate));
+          saveState();
+          renderAll();
+          showToast('Semana Base aplicada', true);
+        };
         const hasFixed = state.tasks.some(t => t.date && weekSet.has(t.date) && (t.fixed || isFoundation(t)));
-        if (hasFixed && !confirm('Aplicar sua Semana Base nesta semana? (Substitui blocos da base, mantendo tarefas avulsas.)')) return;
-        state.tasks = state.tasks.filter(t => !(t.date && weekSet.has(t.date) && (t.fixed || isFoundation(t))));
-        state.tasks.push(...instantiateBaseWeek(weekDates, state.baseTemplate));
-        saveState();
-        renderAll();
-        showToast('Semana Base aplicada');
+        if (hasFixed) {
+          openConfirm({
+            title: 'Aplicar Semana Base',
+            message: 'Substitui os blocos da base nesta semana, mantendo suas tarefas avulsas.',
+            okLabel: 'Aplicar',
+            onConfirm: run
+          });
+        } else {
+          run();
+        }
       }
 
       function saveCurrentWeekAsBase() {
@@ -3897,23 +4453,31 @@
         const weekSet = new Set(weekDates.map(toISO));
         const weekTasks = state.tasks.filter(t => t.date && weekSet.has(t.date) && t.start !== null);
         if (!weekTasks.length) return showToast('Nenhum bloco com horário nesta semana.');
-        if (!confirm(`Substituir o modelo de Semana Base pelos ${weekTasks.length} blocos desta semana?`)) return;
-        state.baseTemplate = weekTasks.map(t => ({
-          id: uid('bt'),
-          dow: fromISO(t.date).getDay(),
-          start: t.start,
-          dur: t.dur,
-          title: t.title,
-          cat: t.cat,
-          essential: !!t.essential,
-          projectId: t.projectId || null,
-          notes: t.notes || ''
-        }));
-        saveState();
-        showToast(`Semana Base atualizada (${weekTasks.length} blocos)`);
+        openConfirm({
+          title: 'Atualizar Semana Base',
+          message: `Substituir o modelo de Semana Base pelos ${weekTasks.length} blocos desta semana?`,
+          okLabel: 'Substituir',
+          onConfirm: () => {
+            pushUndo('salvar Semana Base');
+            state.baseTemplate = weekTasks.map(t => ({
+              id: uid('bt'),
+              dow: fromISO(t.date).getDay(),
+              start: t.start,
+              dur: t.dur,
+              title: t.title,
+              cat: t.cat,
+              essential: !!t.essential,
+              projectId: t.projectId || null,
+              notes: t.notes || ''
+            }));
+            saveState();
+            showToast(`Semana Base atualizada (${weekTasks.length} blocos)`, true);
+          }
+        });
       }
 
       function applyOfficeDay(iso) {
+        pushUndo('Dia Presencial');
         state.tasks = state.tasks.filter(t => !(t.date === iso && (t.fixed || isFoundation(t))));
         const essId = (state.categories.find(c => c.isEssentialDefault) || state.categories[0]).id;
         const wrkId = (state.categories.find(c => c.role === 'work') || state.categories[0]).id;
@@ -3935,10 +4499,11 @@
         add(23, 0, 60, 'Sono', slpId, false);
         saveState();
         renderAll();
-        showToast('Dia Presencial aplicado');
+        showToast('Dia Presencial aplicado', true);
       }
 
       function applyNarutoDay(iso) {
+        pushUndo('Dia c/ Naruto');
         const dow = fromISO(iso).getDay();
         const isFri = dow === 5;
         state.tasks = state.tasks.filter(t => !(t.date === iso && (t.fixed || isFoundation(t))));
@@ -3962,22 +4527,10 @@
         add(23, 0, 60, 'Sono', slpId, false);
         saveState();
         renderAll();
-        showToast('Dia c/ Naruto aplicado (academia às 13:00)');
+        showToast('Dia c/ Naruto aplicado', true);
       }
 
-      function rolloverPending() {
-        let count = 0;
-        state.tasks.forEach(t => {
-          if (t.date && t.date < todayIso && !t.done && !isFoundation(t)) {
-            t.date = todayIso;
-            t.start = null;
-            count++;
-          }
-        });
-        saveState();
-        renderAll();
-        showToast(count ? `${count} pendência(s) movida(s) para hoje` : 'Nenhuma pendência atrasada');
-      }
+
 
       /* Navegação de Views & Mobile */
       function setView(v) {
@@ -4074,36 +4627,65 @@
         renderMiniCalendar(getVisibleWeekDates());
       });
 
+      // Undo & Overdue & Confirm controls
+      document.getElementById('btnUndo').addEventListener('click', performUndo);
+      document.getElementById('overduePill').addEventListener('click', openOverdueModal);
+      document.getElementById('closeOverdueModal').addEventListener('click', () => document.getElementById('overdueModal').classList.remove('open'));
+      document.getElementById('closeOverdueFooter').addEventListener('click', () => document.getElementById('overdueModal').classList.remove('open'));
+      document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.remove('open');
+        pendingConfirmCb = null;
+      });
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.remove('open');
+        const cb = pendingConfirmCb;
+        pendingConfirmCb = null;
+        if (cb) cb();
+      });
+
       // Base Editor controls
-      document.getElementById('btnEnterBaseEditor').addEventListener('click', enterBaseEditor);
       document.getElementById('menuEditBase').addEventListener('click', () => { moreDrop.classList.remove('open'); enterBaseEditor(); });
       document.getElementById('btnExitBaseEditor').addEventListener('click', exitBaseEditor);
       document.getElementById('btnBaseApplyNow').addEventListener('click', () => { exitBaseEditor(); applyBaseWeek(); });
       document.getElementById('btnResetBaseTemplate').addEventListener('click', () => {
-        if (!confirm('Restaurar os blocos originais da Semana Base?')) return;
-        state.baseTemplate = defaultBaseTemplate();
-        saveState();
-        renderAll();
-        showToast('Semana Base padrão restaurada');
+        openConfirm({
+          title: 'Restaurar Semana Base',
+          message: 'Voltar os blocos da Semana Base para o modelo padrão original?',
+          okLabel: 'Restaurar',
+          danger: true,
+          onConfirm: () => {
+            pushUndo('restaurar Semana Base');
+            state.baseTemplate = defaultBaseTemplate();
+            saveState();
+            renderAll();
+            showToast('Semana Base padrão restaurada', true);
+          }
+        });
       });
 
-      // Brain Dump Form
-      document.getElementById('dumpForm').addEventListener('submit', (e) => {
+      // Brain Dump Form (expansível ao digitar/tocar)
+      const dumpFormEl = document.getElementById('dumpForm');
+      const dumpInputEl = document.getElementById('dumpInput');
+      dumpInputEl.addEventListener('input', () => {
+        dumpFormEl.classList.toggle('expanded', dumpInputEl.value.trim().length > 0);
+      });
+      dumpFormEl.addEventListener('submit', (e) => {
         e.preventDefault();
-        const inp = document.getElementById('dumpInput');
-        if (!inp.value.trim()) return;
+        if (!dumpInputEl.value.trim()) return;
+        pushUndo('nova tarefa');
         const projId = document.getElementById('dumpProj').value || null;
         const proj = getProject(projId);
         const catId = proj ? proj.cat : document.getElementById('dumpCat').value;
         const minOrd = state.tasks.filter(t => !t.date).reduce((m, x) => Math.min(m, x.order || 0), 0);
         state.tasks.unshift({
-          id: uid(), title: inp.value.trim(), cat: catId,
+          id: uid(), title: dumpInputEl.value.trim(), cat: catId,
           dur: Number(document.getElementById('dumpDur').value),
           date: null, start: null, done: false,
           essential: !!getCategory(catId).isEssentialDefault,
           projectId: projId, subtasks: [], notes: '', order: minOrd - 10
         });
-        inp.value = '';
+        dumpInputEl.value = '';
+        dumpFormEl.classList.remove('expanded');
         saveState();
         renderAll();
       });
@@ -4111,7 +4693,6 @@
       document.querySelectorAll('#viewProjects [data-sub]').forEach(b => b.addEventListener('click', () => { projectsSub = b.dataset.sub; renderProjectsView(); }));
 
       // Settings Modal
-      document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsModal('categories'));
       document.querySelectorAll('[data-open-cfg]').forEach(btn => {
         btn.addEventListener('click', () => { moreDrop.classList.remove('open'); openSettingsModal(btn.dataset.openCfg); });
       });
@@ -4129,19 +4710,26 @@
       document.addEventListener('click', () => moreDrop.classList.remove('open'));
       moreDrop.addEventListener('click', (e) => e.stopPropagation());
 
-      document.getElementById('btnApplyBase').addEventListener('click', applyBaseWeek);
       document.getElementById('menuApplyBase').addEventListener('click', () => { moreDrop.classList.remove('open'); applyBaseWeek(); });
       document.getElementById('menuSaveAsBase').addEventListener('click', () => { moreDrop.classList.remove('open'); saveCurrentWeekAsBase(); });
       document.getElementById('menuMinimal').addEventListener('click', () => { state.settings.minimalMode = !state.settings.minimalMode; saveState(); renderAll(); });
-      document.getElementById('menuRollover').addEventListener('click', () => { moreDrop.classList.remove('open'); rolloverPending(); });
+      document.getElementById('menuOverdue').addEventListener('click', openOverdueModal);
       document.getElementById('menuClearWeek').addEventListener('click', () => {
         moreDrop.classList.remove('open');
-        if (!confirm('Limpar todos os blocos desta semana?')) return;
-        const set = new Set(getVisibleWeekDates().map(toISO));
-        state.tasks = state.tasks.filter(t => !(t.date && set.has(t.date)));
-        saveState();
-        renderAll();
-        showToast('Semana limpa');
+        openConfirm({
+          title: 'Limpar esta semana',
+          message: 'Remover todos os blocos e tarefas agendados nesta semana?',
+          okLabel: 'Limpar',
+          danger: true,
+          onConfirm: () => {
+            pushUndo('limpar semana');
+            const set = new Set(getVisibleWeekDates().map(toISO));
+            state.tasks = state.tasks.filter(t => !(t.date && set.has(t.date)));
+            saveState();
+            renderAll();
+            showToast('Semana limpa', true);
+          }
+        });
       });
 
       // Presets de Dia (Presencial ou Dia c/ Naruto)
@@ -4200,6 +4788,7 @@
           else return showToast('Informe um título');
         }
 
+        pushUndo(editingTarget.id ? 'editar bloco' : 'novo bloco');
         if (editingTarget.isBase) {
           const payload = {
             dow: Number(document.getElementById('mDay').value),
@@ -4247,22 +4836,55 @@
 
       document.getElementById('btnDeleteTask').addEventListener('click', () => {
         if (!editingTarget || !editingTarget.id) return;
+        pushUndo('excluir bloco');
         if (editingTarget.isBase) state.baseTemplate = state.baseTemplate.filter(x => x.id !== editingTarget.id);
         else state.tasks = state.tasks.filter(x => x.id !== editingTarget.id);
         saveState();
         closeTaskModal();
         renderAll();
+        showToast('Bloco excluído', true);
       });
 
       document.getElementById('btnToDump').addEventListener('click', () => {
         if (!editingTarget || editingTarget.isBase) return;
         const t = state.tasks.find(x => x.id === editingTarget.id);
         if (!t) return;
+        pushUndo('devolver ao Brain Dump');
         t.date = null;
         t.start = null;
         saveState();
         closeTaskModal();
         renderAll();
+        showToast('Movido para o Brain Dump', true);
+      });
+
+      // Quick 1-tap Day & Time chips (iPhone friendly)
+      document.querySelectorAll('#mQuickDayChips .q-chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          const daySel = document.getElementById('mDay');
+          const mode = ch.dataset.qday;
+          if (mode === 'dump') {
+            daySel.value = '';
+            document.getElementById('mStart').value = '';
+          } else {
+            const targetDate = mode === 'today' ? todayDate : addDays(todayDate, 1);
+            const iso = toISO(targetDate);
+            ensureOpt(daySel, iso, `${DOW_FULL[targetDate.getDay()]} · ${targetDate.getDate()}/${targetDate.getMonth() + 1}`);
+            daySel.value = iso;
+          }
+        });
+      });
+      document.querySelectorAll('#mQuickTimeChips .q-chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          const val = ch.dataset.qtime;
+          const startSel = document.getElementById('mStart');
+          if (val && !document.getElementById('mDay').value && editingTarget && !editingTarget.isBase) {
+            const daySel = document.getElementById('mDay');
+            ensureOpt(daySel, focusDayIso, `${DOW_FULL[fromISO(focusDayIso).getDay()]} · ${fromISO(focusDayIso).getDate()}/${fromISO(focusDayIso).getMonth() + 1}`);
+            daySel.value = focusDayIso;
+          }
+          startSel.value = val;
+        });
       });
 
       // Modal Projeto
@@ -4350,13 +4972,45 @@
         if (tb) tb.scrollTop = 1.5 * getHourPx();
       });
 
-      // Sincronização automática ao abrir o app ou voltar para a aba (iPad <-> iPhone)
+      // Atalhos de teclado (Esc fecha modais/menu, Cmd/Ctrl+Z desfaz)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          moreDrop.classList.remove('open');
+          document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+          return;
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          e.preventDefault();
+          performUndo();
+        }
+      });
+
+      // Bloqueia pinch-zoom acidental no iOS/iPadOS
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evName => {
+        document.addEventListener(evName, (e) => e.preventDefault(), { passive: false });
+      });
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 280 && !e.target.closest('input, textarea, select')) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      // Atualiza linha "Agora" e vira o dia automaticamente a cada 60s
+      setInterval(updateAllNowLines, 60000);
+
+      // Sincronização automática e atualização do dia ao abrir ou voltar para o app (iPad <-> iPhone)
       if (getSyncUrl()) {
         pullFromCloud(false, true);
       }
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && getSyncUrl()) {
-          pullFromCloud(false, true);
+        if (document.visibilityState === 'visible') {
+          updateAllNowLines();
+          if (getSyncUrl()) pullFromCloud(false, true);
         }
       });
     })();
