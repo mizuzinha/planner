@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Meu 2027" />
+  <meta name="apple-mobile-web-app-title" content="Planner" />
   <meta name="theme-color" content="#F3FAF6" />
-  <title>Meu 2027 — Planejador Semanal</title>
+  <title>Planner</title>
   <style>
     :root {
       --bg-app: #F3FAF6;
@@ -161,17 +161,6 @@
       color: var(--text-primary);
       padding: 0 4px 0 2px;
       white-space: nowrap;
-    }
-
-    .brand-mark {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .icon-btn {
@@ -1502,14 +1491,7 @@
         </button>
 
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg class="ico ico-sm" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8.5"/>
-              <path d="M5.5 13.5c2-1.8 4.5-1.8 6.5 0s4.5 1.8 6.5 0"/>
-              <path d="M7.5 17c1.6-1.2 3.2-1.2 4.5 0s2.9 1.2 4.5 0"/>
-            </svg>
-          </span>
-          <span>Meu 2027</span>
+          <span>Planner</span>
         </div>
 
         <div class="week-nav">
@@ -1603,6 +1585,12 @@
               <span class="dd-left">
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
                 Dia Presencial
+              </span>
+            </button>
+            <button class="dd-item" id="menuNarutoDay">
+              <span class="dd-left">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 14c1 1.2 5 1.2 6 0"/><circle cx="9.5" cy="10" r="0.8" fill="currentColor"/><circle cx="14.5" cy="10" r="0.8" fill="currentColor"/></svg>
+                Dia c/ Naruto (academia 13h)
               </span>
             </button>
             <button class="dd-item" id="menuMinimal">
@@ -1972,18 +1960,18 @@
     </div>
   </div>
 
-  <!-- MODAL: DIA PRESENCIAL -->
+  <!-- MODAL: PRESET DE DIA (Presencial ou Dia c/ Naruto) -->
   <div class="modal-backdrop" id="officeModal">
     <div class="modal" style="max-width:340px;">
       <div class="modal-head">
-        <div class="modal-title">Dia Presencial</div>
+        <div class="modal-title" id="dayPresetTitle">Dia Presencial</div>
         <button class="icon-btn" id="closeOfficeModal">
           <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="field">
-          <label>Aplicar logística presencial em</label>
+          <label id="dayPresetLabel">Aplicar logística presencial em</label>
           <select id="officeDaySelect" class="text-input"></select>
         </div>
       </div>
@@ -2038,7 +2026,7 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'meu2027_planner_v5';
+      const STORAGE_KEY = 'planner_v6';
       const START_HOUR = 5;
       const END_HOUR = 24;
       const TOTAL_HOURS = END_HOUR - START_HOUR; // 19h (05:00-00:00)
@@ -2290,13 +2278,14 @@
           list.push({ id: uid('bt'), dow, start, dur, title, cat, essential, projectId, notes });
         };
 
-        // Segunda (1), Quarta (3), Quinta (4), Sexta (5) — com Almoço / Academia às 13:00!
+        // Segunda (1), Quarta (3), Quinta (4), Sexta (5) — Academia de manhã + Almoço 13:00
         [1, 3, 4, 5].forEach(dow => {
           add(dow, 5 * 60,       120, 'Sono',                 'sono',      false);
-          add(dow, 7 * 60 + 15,  30,  'Passeio Zuka',         'essencial', true);
-          add(dow, 8 * 60,       30,  'Café da manhã',        'essencial', true);
+          add(dow, 7 * 60,       30,  'Passeio Zuka',         'essencial', true);
+          add(dow, 7 * 60 + 30,  60,  'Academia',             'treino',    false, null, '11 min caminhada ida/volta + treino');
+          add(dow, 8 * 60 + 30,  30,  'Café da manhã',        'essencial', true);
           add(dow, 9 * 60,       240, 'Trabalho',             'trabalho',  false);
-          add(dow, 13 * 60,      60,  'Academia (almoço)',    'treino',    false, null, 'Pausa real do PC no almoço (11 min caminhada ida/volta)');
+          add(dow, 13 * 60,      60,  'Almoço',               'essencial', true, null, 'Pausa real do PC (ou plano B: Academia se não foi de manhã)');
           add(dow, 14 * 60,      dow === 5 ? 210 : 270, 'Trabalho', 'trabalho', false);
           add(dow, dow === 5 ? 18 * 60 : 19 * 60, 30, 'Passeio Zuka noite', 'essencial', true);
           add(dow, 23 * 60,      60,  'Sono',                 'sono',      false);
@@ -3886,6 +3875,33 @@
         showToast('Dia Presencial aplicado');
       }
 
+      function applyNarutoDay(iso) {
+        const dow = fromISO(iso).getDay();
+        const isFri = dow === 5;
+        state.tasks = state.tasks.filter(t => !(t.date === iso && (t.fixed || isFoundation(t))));
+        const essId = (state.categories.find(c => c.isEssentialDefault) || state.categories[0]).id;
+        const trnId = (state.categories.find(c => c.id === 'treino') || state.categories.find(c => c.role === 'task') || state.categories[0]).id;
+        const wrkId = (state.categories.find(c => c.role === 'work') || state.categories[0]).id;
+        const slpId = (state.categories.find(c => c.role === 'sleep') || state.categories[0]).id;
+        const add = (h, m, dur, title, cat, essential = false, notes = '') => {
+          state.tasks.push({
+            id: uid(), title, cat, dur, date: iso, start: h * 60 + m,
+            done: false, essential, projectId: null, subtasks: [], notes, fixed: true, order: h * 60 + m
+          });
+        };
+        add(5, 0, 120, 'Sono', slpId, false);
+        add(7, 15, 45, 'Pegar Naruto + passeio Zuka', essId, true, 'Luan presencial');
+        add(8, 15, 30, 'Café da manhã', essId, true);
+        add(9, 0, 240, 'Trabalho', wrkId, false);
+        add(13, 0, 60, 'Academia (almoço)', trnId, false, 'Plano B: treino no horário do almoço');
+        add(14, 0, isFri ? 210 : 270, 'Trabalho', wrkId, false);
+        add(isFri ? 18 : 19, 0, 30, 'Passeio Zuka noite', essId, true);
+        add(23, 0, 60, 'Sono', slpId, false);
+        saveState();
+        renderAll();
+        showToast('Dia c/ Naruto aplicado (academia às 13:00)');
+      }
+
       function rolloverPending() {
         let count = 0;
         state.tasks.forEach(t => {
@@ -4065,9 +4081,15 @@
         showToast('Semana limpa');
       });
 
-      // Dia Presencial
-      document.getElementById('menuPresencial').addEventListener('click', () => {
+      // Presets de Dia (Presencial ou Dia c/ Naruto)
+      let activeDayPreset = 'office';
+      function openDayPresetModal(mode) {
+        activeDayPreset = mode;
         moreDrop.classList.remove('open');
+        document.getElementById('dayPresetTitle').textContent = mode === 'naruto' ? 'Dia c/ Naruto' : 'Dia Presencial';
+        document.getElementById('dayPresetLabel').textContent = mode === 'naruto'
+          ? 'Trocar academia da manhã para 13:00 em'
+          : 'Aplicar logística presencial em';
         const sel = document.getElementById('officeDaySelect');
         sel.innerHTML = '';
         getVisibleWeekDates().forEach(d => {
@@ -4079,13 +4101,17 @@
           }
         });
         document.getElementById('officeModal').classList.add('open');
-      });
+      }
+      document.getElementById('menuPresencial').addEventListener('click', () => openDayPresetModal('office'));
+      document.getElementById('menuNarutoDay').addEventListener('click', () => openDayPresetModal('naruto'));
       document.getElementById('closeOfficeModal').addEventListener('click', () => document.getElementById('officeModal').classList.remove('open'));
       document.getElementById('cancelOffice').addEventListener('click', () => document.getElementById('officeModal').classList.remove('open'));
       document.getElementById('confirmOffice').addEventListener('click', () => {
         const iso = document.getElementById('officeDaySelect').value;
         document.getElementById('officeModal').classList.remove('open');
-        if (iso) applyOfficeDay(iso);
+        if (!iso) return;
+        if (activeDayPreset === 'naruto') applyNarutoDay(iso);
+        else applyOfficeDay(iso);
       });
 
       // Modal Bloco / Tarefa
@@ -4225,7 +4251,7 @@
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `meu-2027-${todayIso}.json`;
+        a.download = `planner-${todayIso}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
       });
