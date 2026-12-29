@@ -6,22 +6,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Meu 2027" />
-  <meta name="theme-color" content="#F4FAF7" />
+  <meta name="theme-color" content="#F3FAF6" />
   <title>Meu 2027 — Planejador Semanal</title>
   <style>
     :root {
-      /* Tema Branco-Menta minimalista (Ellie + macOS) */
       --bg-app: #F3FAF6;
       --bg-panel: #FFFFFF;
       --bg-subtle: #F8FCFA;
       --bg-hover: #EAF5F0;
-      --bg-work: rgba(188, 212, 203, 0.24);
-      --bg-sleep: rgba(182, 200, 194, 0.20);
-      --bg-office: rgba(173, 209, 240, 0.24);
+      --bg-work: rgba(182, 208, 198, 0.24);
+      --bg-sleep: rgba(176, 195, 189, 0.22);
+      --bg-office: rgba(168, 205, 238, 0.24);
 
       --border: #DCEAE3;
       --border-soft: #E9F3EE;
       --border-dash: #E2EFE9;
+      --border-qtr: rgba(226, 239, 233, 0.55);
       --border-strong: #BCD8CC;
 
       --text-primary: #173F34;
@@ -32,38 +32,7 @@
       --accent: #258A6E;
       --accent-hover: #1D725A;
       --accent-soft: #DFF3EC;
-      --accent-ring: rgba(37, 138, 110, 0.18);
-
-      /* Categorias — Pastel suave preenchido (4-B) */
-      --cat-essencial-bg: #FCECEC;
-      --cat-essencial-border: #EBB5B5;
-      --cat-essencial-text: #963232;
-      --cat-essencial-dot: #CC4B4B;
-
-      --cat-treino-bg: #E2F5ED;
-      --cat-treino-border: #9ED6BF;
-      --cat-treino-text: #18634B;
-      --cat-treino-dot: #249470;
-
-      --cat-criativo-bg: #F1EBFC;
-      --cat-criativo-border: #CCB9F2;
-      --cat-criativo-text: #56359E;
-      --cat-criativo-dot: #7952CC;
-
-      --cat-casa-bg: #FDF3DF;
-      --cat-casa-border: #E8CB8F;
-      --cat-casa-text: #85560F;
-      --cat-casa-dot: #C98924;
-
-      --cat-pessoal-bg: #E8F3FC;
-      --cat-pessoal-border: #B0D3F2;
-      --cat-pessoal-text: #1F5B8E;
-      --cat-pessoal-dot: #3680BF;
-
-      --cat-trabalho-bg: #EEF3F1;
-      --cat-trabalho-border: #CBD9D4;
-      --cat-trabalho-text: #475E57;
-      --cat-trabalho-dot: #6D877F;
+      --accent-ring: rgba(37, 138, 110, 0.20);
 
       --danger: #C94646;
       --danger-soft: #FCEAEA;
@@ -73,12 +42,12 @@
       --radius-lg: 16px;
       --shadow-xs: 0 1px 2px rgba(23, 63, 52, 0.04);
       --shadow-sm: 0 4px 12px rgba(23, 63, 52, 0.07);
-      --shadow-lg: 0 18px 40px rgba(23, 63, 52, 0.14);
+      --shadow-lg: 0 18px 40px rgba(23, 63, 52, 0.16);
 
-      --hour-h: 52px; /* 26px por 30 min */
+      --hour-h: 64px; /* 16px por 15 min, 32px por 30 min */
       --topbar-h: 52px;
-      --left-w: 276px;
-      --right-w: 288px;
+      --left-w: 278px;
+      --right-w: 292px;
       --mob-nav-h: 58px;
     }
 
@@ -99,15 +68,36 @@
       line-height: 1.38;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    button, input, select, textarea {
+    input, textarea, select {
       font-family: inherit;
       font-size: inherit;
       color: inherit;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body.is-dragging,
+    body.is-dragging * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      cursor: grabbing !important;
+    }
+
+    body.is-resizing,
+    body.is-resizing * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      cursor: ns-resize !important;
     }
 
     button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
       cursor: pointer;
       border: none;
       background: transparent;
@@ -125,16 +115,7 @@
       stroke-linejoin: round;
       flex-shrink: 0;
     }
-
-    svg.ico-sm {
-      width: 14px;
-      height: 14px;
-    }
-
-    svg.ico-lg {
-      width: 18px;
-      height: 18px;
-    }
+    svg.ico-sm { width: 14px; height: 14px; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -142,7 +123,7 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(146, 170, 162, 0.52); }
 
     /* ========================================
-       SHELL PRINCIPAL
+       SHELL & TOPBAR
        ======================================== */
     .app-shell {
       display: flex;
@@ -153,9 +134,6 @@
       background: var(--bg-app);
     }
 
-    /* ========================================
-       TOPBAR LIMPA
-       ======================================== */
     .topbar {
       height: var(--topbar-h);
       min-height: var(--topbar-h);
@@ -211,16 +189,8 @@
       color: var(--text-muted);
       border: 1px solid transparent;
     }
-
-    .icon-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-    }
-
-    .icon-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
 
     .week-nav {
       display: inline-flex;
@@ -260,10 +230,7 @@
       font-weight: 600;
       color: var(--text-muted);
     }
-    .btn-ghost-sm:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-    }
+    .btn-ghost-sm:hover { background: var(--bg-hover); color: var(--text-primary); }
 
     .segmented {
       display: inline-flex;
@@ -287,9 +254,7 @@
       gap: 5px;
       white-space: nowrap;
     }
-
     .seg-btn:hover { color: var(--text-primary); }
-
     .seg-btn.active {
       background: var(--bg-panel);
       color: var(--text-primary);
@@ -308,31 +273,13 @@
       gap: 5px;
       white-space: nowrap;
     }
-
-    .btn-soft {
-      background: var(--accent-soft);
-      color: var(--text-primary);
-      border: 1px solid #BCE2D3;
-    }
+    .btn-soft { background: var(--accent-soft); color: var(--text-primary); border: 1px solid #BCE2D3; }
     .btn-soft:hover { background: #CFECE1; }
-
-    .btn-outline {
-      background: var(--bg-panel);
-      color: var(--text-body);
-      border: 1px solid var(--border);
-    }
+    .btn-outline { background: var(--bg-panel); color: var(--text-body); border: 1px solid var(--border); }
     .btn-outline:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
     .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-danger-soft {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
     .btn-danger-soft:hover { background: #F9DADA; }
 
     .pill-status {
@@ -343,9 +290,9 @@
       font-weight: 650;
       padding: 3px 8px;
       border-radius: 99px;
-      background: var(--cat-essencial-bg);
-      color: var(--cat-essencial-text);
-      border: 1px solid var(--cat-essencial-border);
+      background: #FCECEC;
+      color: #963232;
+      border: 1px solid #EBB5B5;
       white-space: nowrap;
     }
     .pill-status.show { display: inline-flex; }
@@ -360,14 +307,13 @@
     .sync-dot.syncing { background: #D99B26; }
     .sync-dot.err { background: var(--danger); }
 
-    /* Menu Dropdown ⋯ */
+    /* Menu Dropdown */
     .menu-anchor { position: relative; }
-
     .dropdown {
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
-      width: 256px;
+      width: 262px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -388,7 +334,6 @@
       color: var(--text-faint);
       padding: 6px 8px 3px;
     }
-
     .dd-item {
       width: 100%;
       display: flex;
@@ -404,19 +349,8 @@
     }
     .dd-item:hover { background: var(--bg-hover); }
     .dd-item.danger { color: var(--danger); }
-
-    .dd-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dd-div {
-      height: 1px;
-      background: var(--border-soft);
-      margin: 4px 4px;
-    }
-
+    .dd-left { display: inline-flex; align-items: center; gap: 8px; }
+    .dd-div { height: 1px; background: var(--border-soft); margin: 4px; }
     .dd-badge {
       font-size: 10.5px;
       font-weight: 700;
@@ -425,32 +359,10 @@
       background: var(--bg-app);
       color: var(--text-muted);
     }
-    .dd-badge.on {
-      background: var(--accent-soft);
-      color: var(--accent-hover);
-    }
-
-    /* Faixa discreta apenas quando usuário toca em tarefa para alocar no iPad/iPhone */
-    .assign-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 14px;
-      background: var(--accent-soft);
-      border-bottom: 1px solid #BCE2D3;
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 600;
-      z-index: 35;
-    }
-    .assign-bar.show { display: flex; }
+    .dd-badge.on { background: var(--accent-soft); color: var(--accent-hover); }
 
     /* ========================================
-       WORKSPACE 3 COLUNAS (ESTILO ELLIE 1-B)
-       Esquerda: Brain Dump + Mini Calendário
-       Centro: Tarefas / Calendário / Projetos
-       Direita: Timebox do Dia (< Hoje >)
+       WORKSPACE 3 COLUNAS (1-B)
        ======================================== */
     .workspace {
       flex: 1;
@@ -511,7 +423,6 @@
       white-space: nowrap;
     }
 
-    /* Quick Add Brain Dump */
     .dump-add {
       padding: 8px 10px;
       border-bottom: 1px solid var(--border-soft);
@@ -557,7 +468,6 @@
       min-width: 0;
     }
 
-    /* Filtros visuais por cor */
     .cat-filters {
       display: flex;
       align-items: center;
@@ -594,13 +504,8 @@
       height: 7px;
       border-radius: 50%;
       flex-shrink: 0;
+      display: inline-block;
     }
-    .dot-essencial { background: var(--cat-essencial-dot); }
-    .dot-treino    { background: var(--cat-treino-dot); }
-    .dot-criativo  { background: var(--cat-criativo-dot); }
-    .dot-casa      { background: var(--cat-casa-dot); }
-    .dot-pessoal   { background: var(--cat-pessoal-dot); }
-    .dot-trabalho  { background: var(--cat-trabalho-dot); }
 
     .dump-list {
       flex: 1;
@@ -609,38 +514,32 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-height: 100px;
+      min-height: 90px;
+      position: relative;
     }
-    .dump-list.drag-over {
-      background: rgba(37, 138, 110, 0.06);
+    .dump-list.drop-target-active {
+      background: rgba(37, 138, 110, 0.05);
     }
 
-    /* Cartão de Tarefa Pastel (4-B — usado no Brain Dump e na visão Tarefas) */
+    /* Cartão de Tarefa Pastel (cores aplicadas via CSS vars inline --c-bg/--c-bd/--c-tx/--c-dot) */
     .task-card {
       border-radius: 10px;
-      border: 1px solid transparent;
+      border: 1px solid var(--c-bd, var(--border));
+      background: var(--c-bg, var(--bg-panel));
+      color: var(--c-tx, var(--text-body));
       padding: 7px 9px;
       display: flex;
       flex-direction: column;
       gap: 4px;
       cursor: grab;
-      user-select: none;
       box-shadow: var(--shadow-xs);
       transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+      touch-action: pan-y;
     }
-    .task-card:hover {
-      box-shadow: var(--shadow-sm);
-      transform: translateY(-1px);
-    }
-    .task-card.selected {
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-    .task-card.done {
-      opacity: 0.5;
-    }
-    .task-card.done .tc-title {
-      text-decoration: line-through;
-    }
+    .task-card:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .task-card.is-dragging-source { opacity: 0.32; transform: scale(0.98); }
+    .task-card.done { opacity: 0.5; }
+    .task-card.done .tc-title { text-decoration: line-through; }
 
     .tc-top {
       display: flex;
@@ -662,10 +561,7 @@
       justify-content: center;
       opacity: 0.85;
     }
-    .chk.checked {
-      background: currentColor;
-      opacity: 1;
-    }
+    .chk.checked { background: currentColor; opacity: 1; }
     .chk svg {
       display: none;
       width: 10px;
@@ -692,7 +588,7 @@
       background: rgba(255, 255, 255, 0.65);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
     .tc-meta {
@@ -702,34 +598,24 @@
       gap: 6px;
       padding-left: 22px;
       font-size: 10.5px;
-      opacity: 0.82;
+      opacity: 0.85;
     }
-
     .tc-meta-item {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       font-weight: 550;
     }
-
     .tc-proj-pill {
       padding: 0 5px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.58);
+      background: rgba(255, 255, 255, 0.62);
       font-weight: 600;
-      max-width: 125px;
+      max-width: 130px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
-    /* Classes de cor pastel por categoria */
-    .cat-essencial { background: var(--cat-essencial-bg); border-color: var(--cat-essencial-border); color: var(--cat-essencial-text); }
-    .cat-treino    { background: var(--cat-treino-bg);    border-color: var(--cat-treino-border);    color: var(--cat-treino-text); }
-    .cat-criativo  { background: var(--cat-criativo-bg);  border-color: var(--cat-criativo-border);  color: var(--cat-criativo-text); }
-    .cat-casa      { background: var(--cat-casa-bg);      border-color: var(--cat-casa-border);      color: var(--cat-casa-text); }
-    .cat-pessoal   { background: var(--cat-pessoal-bg);   border-color: var(--cat-pessoal-border);   color: var(--cat-pessoal-text); }
-    .cat-trabalho  { background: var(--cat-trabalho-bg);  border-color: var(--cat-trabalho-border);  color: var(--cat-trabalho-text); }
 
     /* Modo Semana Mínima */
     body.minimal-mode .task-card:not(.is-essential),
@@ -741,27 +627,41 @@
       box-shadow: 0 0 0 1.5px var(--accent), var(--shadow-xs);
     }
 
-    /* Mini Calendário sempre visível no rodapé do painel esquerdo */
+    /* Indicador visual de inserção ao reordenar listas */
+    .drop-line-indicator {
+      height: 2.5px;
+      background: var(--accent);
+      border-radius: 99px;
+      margin: -2px 0;
+      position: relative;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .drop-line-indicator::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: -2.5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Mini Calendário sempre visível */
     .mini-cal-wrap {
       border-top: 1px solid var(--border);
       background: var(--bg-subtle);
-      padding: 10px 10px 10px;
+      padding: 10px;
       flex-shrink: 0;
     }
-
     .mini-cal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 6px;
     }
-
-    .mini-cal-month {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
+    .mini-cal-month { font-size: 12px; font-weight: 700; color: var(--text-primary); }
     .mini-cal-grid {
       display: grid;
       grid-template-columns: 24px repeat(7, 1fr);
@@ -769,18 +669,8 @@
       text-align: center;
       align-items: center;
     }
-
-    .mc-dow {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--text-faint);
-      padding-bottom: 2px;
-    }
-    .mc-dow.wk {
-      color: var(--accent);
-      border-right: 1px solid var(--border);
-    }
-
+    .mc-dow { font-size: 9.5px; font-weight: 700; color: var(--text-faint); padding-bottom: 2px; }
+    .mc-dow.wk { color: var(--accent); border-right: 1px solid var(--border); }
     .mc-wk {
       font-size: 9.5px;
       font-weight: 700;
@@ -794,7 +684,6 @@
       border-radius: 4px 0 0 4px;
     }
     .mc-wk:hover { background: var(--accent-soft); }
-
     .mc-day {
       font-size: 11px;
       font-weight: 500;
@@ -808,19 +697,9 @@
     }
     .mc-day:hover { background: var(--bg-hover); }
     .mc-day.other { color: #B4C9C1; }
-    .mc-day.in-week {
-      background: var(--accent-soft);
-      color: var(--text-primary);
-      font-weight: 650;
-    }
-    .mc-day.is-today {
-      background: var(--accent);
-      color: #FFFFFF !important;
-      font-weight: 700;
-    }
-    .mc-day.is-focus-day:not(.is-today) {
-      box-shadow: inset 0 0 0 1.5px var(--accent);
-    }
+    .mc-day.in-week { background: var(--accent-soft); color: var(--text-primary); font-weight: 650; }
+    .mc-day.is-today { background: var(--accent); color: #FFFFFF !important; font-weight: 700; }
+    .mc-day.is-focus-day:not(.is-today) { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
     /* ---- PAINEL CENTRAL ---- */
     .center-pane {
@@ -841,7 +720,7 @@
     }
     .view-panel.active { display: flex; }
 
-    /* === VISÃO 1: TAREFAS (Colunas dos dias estilo Ellie print 1) === */
+    /* === VISÃO 1: TAREFAS === */
     .tasks-board-scroll {
       flex: 1;
       overflow-x: auto;
@@ -864,12 +743,8 @@
       overflow: hidden;
       box-shadow: var(--shadow-xs);
     }
-    .day-tasks-col.is-today {
-      border-color: #A7DAC7;
-    }
-    .day-tasks-col.is-focus-day {
-      box-shadow: 0 0 0 1.5px rgba(37, 138, 110, 0.35);
-    }
+    .day-tasks-col.is-today { border-color: #A7DAC7; }
+    .day-tasks-col.is-focus-day { box-shadow: 0 0 0 1.5px rgba(37, 138, 110, 0.35); }
 
     .dtc-head {
       padding: 10px 10px 8px;
@@ -881,33 +756,16 @@
       cursor: pointer;
     }
     .dtc-head:hover { background: var(--bg-subtle); }
-
-    .dtc-day-title {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-    }
-    .dtc-dow {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-    .dtc-date {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .day-tasks-col.is-today .dtc-date {
-      color: var(--accent);
-      font-weight: 700;
-    }
+    .dtc-day-title { display: flex; align-items: baseline; gap: 5px; }
+    .dtc-dow { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .dtc-date { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .day-tasks-col.is-today .dtc-date { color: var(--accent); font-weight: 700; }
 
     .dtc-add-row {
       padding: 7px 8px;
       border-bottom: 1px solid var(--border-soft);
       background: var(--bg-subtle);
     }
-
     .dtc-add-input {
       width: 100%;
       height: 28px;
@@ -918,10 +776,7 @@
       font-size: 12px;
       outline: none;
     }
-    .dtc-add-input:focus {
-      background: var(--bg-panel);
-      border-color: var(--accent);
-    }
+    .dtc-add-input:focus { background: var(--bg-panel); border-color: var(--accent); }
     .dtc-add-input::placeholder { color: var(--text-faint); }
 
     .dtc-list {
@@ -932,29 +787,16 @@
       flex-direction: column;
       gap: 6px;
     }
-    .dtc-list.drag-over {
-      background: rgba(37, 138, 110, 0.06);
-    }
+    .dtc-list.drop-target-active { background: rgba(37, 138, 110, 0.05); }
+    .dtc-empty { padding: 20px 8px; text-align: center; font-size: 11.5px; color: var(--text-faint); }
 
-    .dtc-empty {
-      padding: 20px 8px;
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--text-faint);
-    }
-
-    /* === VISÃO 2: CALENDÁRIO SEMANAL (Grade estilo Ellie print 2) === */
+    /* === VISÃO 2: CALENDÁRIO SEMANAL === */
     .cal-scroll {
       flex: 1;
       overflow: auto;
       background: var(--bg-panel);
     }
-
-    .cal-inner {
-      min-width: 760px;
-      display: flex;
-      flex-direction: column;
-    }
+    .cal-inner { min-width: 760px; display: flex; flex-direction: column; }
 
     .cal-sticky-top {
       position: sticky;
@@ -996,18 +838,8 @@
     }
     .cal-day-head:hover { background: var(--bg-subtle); }
     .cal-day-head.is-today { background: rgba(223, 243, 236, 0.45); }
-
-    .cdh-left {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .cdh-dow {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
+    .cdh-left { display: flex; align-items: center; gap: 5px; }
+    .cdh-dow { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
     .cdh-num {
       font-size: 13px;
       font-weight: 700;
@@ -1019,12 +851,8 @@
       align-items: center;
       justify-content: center;
     }
-    .cal-day-head.is-today .cdh-num {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
+    .cal-day-head.is-today .cdh-num { background: var(--accent); color: #FFFFFF; }
 
-    /* Faixa compacta "Sem hora" (estilo All Day da Ellie) */
     .allday-row {
       display: grid;
       grid-template-columns: 50px repeat(7, minmax(98px, 1fr));
@@ -1032,7 +860,6 @@
       background: var(--bg-subtle);
     }
     .allday-row.empty-all { display: none; }
-
     .allday-gutter {
       border-right: 1px solid var(--border-soft);
       font-size: 9.5px;
@@ -1047,7 +874,6 @@
       background: var(--bg-subtle);
       z-index: 26;
     }
-
     .allday-cell {
       border-right: 1px solid var(--border-soft);
       padding: 4px;
@@ -1058,28 +884,25 @@
       max-height: 76px;
       overflow-y: auto;
     }
-
     .allday-chip {
       display: flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 5px;
+      padding: 2px 6px;
       border-radius: 5px;
-      border: 1px solid transparent;
+      border: 1px solid var(--c-bd, var(--border));
+      background: var(--c-bg, var(--bg-panel));
+      color: var(--c-tx, var(--text-body));
       font-size: 10.5px;
       font-weight: 600;
       cursor: grab;
       overflow: hidden;
+      touch-action: pan-y;
     }
-    .allday-chip span {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .allday-chip span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .allday-chip.done { opacity: 0.5; text-decoration: line-through; }
 
-    /* Grade horária 05:00 -> 00:00 (19h) */
+    /* Grade horária 05:00 -> 00:00 */
     .timeline-grid {
       display: grid;
       grid-template-columns: 50px repeat(7, minmax(98px, 1fr));
@@ -1114,9 +937,7 @@
       border-right: 1px solid var(--border-soft);
       height: 100%;
     }
-    .day-lane.drag-over {
-      background: rgba(37, 138, 110, 0.06);
-    }
+    .day-lane.drop-target-active { background: rgba(37, 138, 110, 0.04); }
 
     .hour-line {
       position: absolute;
@@ -1126,12 +947,18 @@
       background: var(--border-soft);
       pointer-events: none;
     }
-
     .half-line {
       position: absolute;
       left: 0;
       right: 0;
       border-top: 1px dashed var(--border-dash);
+      pointer-events: none;
+    }
+    .qtr-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dotted var(--border-qtr);
       pointer-events: none;
     }
 
@@ -1150,60 +977,85 @@
       position: absolute;
       left: 0;
       right: 0;
-      border-top: 1px dotted rgba(201, 70, 70, 0.38);
+      border-top: 1px dotted rgba(201, 70, 70, 0.42);
       pointer-events: none;
       z-index: 3;
     }
 
-    .click-slot {
+    /* Prévia viva de encaixe na grade (precisão 15m / 13:45!) */
+    .drop-ghost-block {
       position: absolute;
-      left: 0;
-      right: 0;
-      height: calc(var(--hour-h) / 2);
-      z-index: 2;
+      left: 3px;
+      right: 3px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--accent);
+      background: rgba(37, 138, 110, 0.14);
+      color: var(--text-primary);
+      padding: 3px 6px;
+      z-index: 18;
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
     }
-    .click-slot:hover { background: rgba(37, 138, 110, 0.04); }
+    .drop-ghost-time {
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-hover);
+    }
 
-    /* Bloco na Grade Horária */
+    /* Bloco flutuante seguindo o ponteiro durante o arraste */
+    .drag-floating-clone {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 210px;
+      border-radius: 10px;
+      padding: 7px 10px;
+      border: 1.5px solid var(--c-bd, var(--accent));
+      background: var(--c-bg, #FFFFFF);
+      color: var(--c-tx, var(--text-primary));
+      box-shadow: 0 14px 32px rgba(23, 63, 52, 0.22);
+      transform: rotate(1.2deg) scale(1.02);
+      opacity: 0.96;
+      font-size: 12px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Bloco agendado na Grade */
     .time-block {
       position: absolute;
       left: 3px;
       right: 3px;
       border-radius: 8px;
-      border: 1px solid transparent;
+      border: 1px solid var(--c-bd, var(--border));
+      background: var(--c-bg, var(--bg-panel));
+      color: var(--c-tx, var(--text-body));
       padding: 3px 6px;
       z-index: 6;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       cursor: grab;
-      user-select: none;
       box-shadow: var(--shadow-xs);
       transition: box-shadow 0.14s, opacity 0.15s;
+      touch-action: pan-y;
     }
     .time-block:hover { box-shadow: var(--shadow-sm); z-index: 10; }
+    .time-block.is-dragging-source { opacity: 0.28; }
     .time-block.done { opacity: 0.52; }
     .time-block.done .tb-title { text-decoration: line-through; }
 
-    .tb-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .tb-row .chk {
-      width: 13px;
-      height: 13px;
-      min-width: 13px;
-      border-radius: 3.5px;
-    }
-
-    .tb-content {
-      flex: 1;
-      min-width: 0;
-    }
-
+    .tb-row { display: flex; align-items: flex-start; gap: 5px; min-width: 0; }
+    .tb-row .chk { width: 13px; height: 13px; min-width: 13px; border-radius: 3.5px; }
+    .tb-content { flex: 1; min-width: 0; }
     .tb-title {
       font-size: 11.5px;
       font-weight: 600;
@@ -1212,37 +1064,42 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
     .tb-time {
       font-size: 9.5px;
-      opacity: 0.78;
+      opacity: 0.8;
       font-weight: 550;
       font-variant-numeric: tabular-nums;
     }
 
-    .resize-handle {
+    .resize-handle-bottom,
+    .resize-handle-top {
       position: absolute;
-      left: 8px;
-      right: 8px;
-      bottom: 0;
-      height: 8px;
+      left: 6px;
+      right: 6px;
+      height: 7px;
       cursor: ns-resize;
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 8;
+      touch-action: none;
     }
-    .resize-handle::after {
+    .resize-handle-bottom { bottom: 0; }
+    .resize-handle-top { top: 0; }
+    .resize-handle-bottom::after,
+    .resize-handle-top::after {
       content: "";
       width: 22px;
       height: 2.5px;
       border-radius: 99px;
       background: currentColor;
       opacity: 0;
-      transition: opacity 0.15s;
+      transition: opacity 0.14s;
     }
-    .time-block:hover .resize-handle::after { opacity: 0.35; }
+    .time-block:hover .resize-handle-bottom::after,
+    .time-block:hover .resize-handle-top::after { opacity: 0.35; }
 
-    /* ---- PAINEL DIREITO: TIMEBOX DO DIA (< Hoje >) ---- */
+    /* ---- PAINEL DIREITO: TIMEBOX DO DIA ---- */
     .right-pane {
       width: var(--right-w);
       min-width: var(--right-w);
@@ -1272,7 +1129,6 @@
       gap: 6px;
       flex-shrink: 0;
     }
-
     .tb-day-label {
       font-size: 12.5px;
       font-weight: 700;
@@ -1281,7 +1137,6 @@
       align-items: center;
       gap: 6px;
     }
-
     .tb-day-badge {
       background: var(--accent);
       color: #FFFFFF;
@@ -1302,12 +1157,7 @@
     }
     .timebox-allday.empty { display: none; }
 
-    .timebox-scroll {
-      flex: 1;
-      overflow-y: auto;
-      position: relative;
-    }
-
+    .timebox-scroll { flex: 1; overflow-y: auto; position: relative; }
     .timebox-grid {
       display: grid;
       grid-template-columns: 44px 1fr;
@@ -1316,14 +1166,7 @@
     }
 
     /* === VISÃO 3: PROJETOS & TERAPIA === */
-    .projects-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-    }
-
+    .projects-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
     .subnav-bar {
       padding: 10px 16px;
       background: var(--bg-panel);
@@ -1334,13 +1177,7 @@
       gap: 10px;
       flex-shrink: 0;
     }
-
-    .projects-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-    }
-
+    .projects-scroll { flex: 1; overflow-y: auto; padding: 16px; }
     .projects-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -1358,102 +1195,48 @@
       gap: 10px;
       box-shadow: var(--shadow-xs);
     }
-
-    .proj-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .proj-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .proj-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
+    .proj-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .proj-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .proj-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
     .proj-tag {
       font-size: 10.5px;
       font-weight: 650;
       padding: 2px 7px;
       border-radius: 6px;
-      border: 1px solid transparent;
+      border: 1px solid var(--c-bd, var(--border));
+      background: var(--c-bg, var(--bg-app));
+      color: var(--c-tx, var(--text-primary));
       white-space: nowrap;
     }
-
-    .proj-note {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .proj-progress-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .prog-track {
-      flex: 1;
-      height: 6px;
-      border-radius: 99px;
-      background: var(--bg-app);
-      overflow: hidden;
-    }
-    .prog-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: var(--accent);
-      transition: width 0.25s;
-    }
-
-    .proj-tasks-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-
+    .proj-note { font-size: 12px; color: var(--text-muted); }
+    .proj-progress-row { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .prog-track { flex: 1; height: 6px; border-radius: 99px; background: var(--bg-app); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
+    .proj-tasks-list { display: flex; flex-direction: column; gap: 5px; max-height: 210px; overflow-y: auto; }
     .proj-task-row {
       display: flex;
       align-items: center;
       gap: 7px;
       padding: 6px 8px;
       border-radius: 8px;
-      border: 1px solid transparent;
+      border: 1px solid var(--c-bd, var(--border));
+      background: var(--c-bg, var(--bg-subtle));
+      color: var(--c-tx, var(--text-body));
       font-size: 12px;
       cursor: pointer;
     }
     .proj-task-row.done { opacity: 0.5; text-decoration: line-through; }
-
     .proj-task-where {
       font-size: 10px;
       font-weight: 600;
-      opacity: 0.78;
+      opacity: 0.8;
       padding: 1px 5px;
       border-radius: 4px;
       background: rgba(255, 255, 255, 0.65);
       white-space: nowrap;
     }
+    .proj-add-form { display: flex; gap: 6px; padding-top: 4px; border-top: 1px solid var(--border-soft); }
 
-    .proj-add-form {
-      display: flex;
-      gap: 6px;
-      padding-top: 4px;
-      border-top: 1px solid var(--border-soft);
-    }
-
-    /* Sub-aba Terapia (reservada e calma) */
     .therapy-panel {
       max-width: 700px;
       margin: 0 auto;
@@ -1466,7 +1249,6 @@
       gap: 12px;
       box-shadow: var(--shadow-xs);
     }
-
     .therapy-textarea {
       width: 100%;
       min-height: 280px;
@@ -1486,7 +1268,7 @@
     }
 
     /* ========================================
-       MODAIS
+       MODAIS & PERSONALIZAÇÃO
        ======================================== */
     .modal-backdrop {
       position: fixed;
@@ -1504,7 +1286,7 @@
 
     .modal {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -1514,6 +1296,7 @@
       display: flex;
       flex-direction: column;
     }
+    .modal.modal-wide { max-width: 660px; }
 
     .modal-head {
       padding: 13px 16px;
@@ -1521,12 +1304,32 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
+    .modal-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
 
-    .modal-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text-primary);
+    .modal-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      overflow-x: auto;
+    }
+    .mtab-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .mtab-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .mtab-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+      border: 1px solid var(--border);
     }
 
     .modal-body {
@@ -1534,25 +1337,22 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
     }
-
-    .field {
+    .modal-foot {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .field label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
     .toggle-row {
       display: flex;
@@ -1567,11 +1367,7 @@
       cursor: pointer;
     }
 
-    .subtask-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
+    .subtask-list { display: flex; flex-direction: column; gap: 5px; }
     .subtask-row {
       display: flex;
       align-items: center;
@@ -1582,14 +1378,85 @@
       font-size: 12.5px;
     }
 
-    .modal-foot {
-      padding: 11px 16px;
-      border-top: 1px solid var(--border-soft);
+    /* Linhas editáveis no modal Personalizar */
+    .cfg-card {
       background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cfg-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+    .color-input {
+      width: 32px;
+      height: 31px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.14);
+      cursor: pointer;
+    }
+    .swatch:hover { transform: scale(1.12); }
+
+    .work-day-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+    }
+    .work-seg {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .time-input {
+      height: 27px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      width: 78px;
+    }
+
+    .base-item-row {
+      display: grid;
+      grid-template-columns: 72px 72px 62px 1fr 110px 28px;
+      gap: 6px;
+      align-items: center;
+      padding: 6px 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
     }
 
     /* Toast */
@@ -1611,12 +1478,9 @@
       z-index: 300;
       white-space: nowrap;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Barra inferior Mobile (iPhone) */
+    /* Mobile Nav */
     .mobile-nav {
       display: none;
       height: calc(var(--mob-nav-h) + env(safe-area-inset-bottom));
@@ -1628,13 +1492,7 @@
       flex-shrink: 0;
       z-index: 50;
     }
-
-    .mobile-nav-inner {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      height: var(--mob-nav-h);
-    }
-
+    .mobile-nav-inner { display: grid; grid-template-columns: repeat(5, 1fr); height: var(--mob-nav-h); }
     .mob-tab {
       display: flex;
       flex-direction: column;
@@ -1647,21 +1505,14 @@
     }
     .mob-tab.active { color: var(--accent); }
 
-    /* ========================================
-       RESPONSIVIDADE (iPad Retrato & iPhone)
-       ======================================== */
     @media (max-width: 1080px) {
-      :root {
-        --left-w: 248px;
-        --right-w: 254px;
-      }
+      :root { --left-w: 248px; --right-w: 256px; }
     }
 
     @media (max-width: 820px) {
       .topbar { padding: 0 8px; gap: 5px; }
       .tb-center, .hide-mob { display: none !important; }
       .brand span { display: none; }
-
       .left-pane, .right-pane {
         position: absolute;
         inset: 0;
@@ -1671,24 +1522,14 @@
         display: none;
         opacity: 1 !important;
       }
-      .left-pane.mob-active,
-      .right-pane.mob-active {
-        display: flex;
-      }
-
+      .left-pane.mob-active, .right-pane.mob-active { display: flex; }
       .center-pane.mob-hidden { display: none; }
       .mobile-nav { display: block; }
-
-      .day-tasks-col {
-        flex: 0 0 84vw;
-        max-width: 320px;
-      }
-
+      .day-tasks-col { flex: 0 0 84vw; max-width: 320px; }
       .cal-inner { min-width: 820px; }
-
-      .toast {
-        bottom: calc(var(--mob-nav-h) + 14px + env(safe-area-inset-bottom));
-      }
+      .work-day-row { grid-template-columns: 1fr; }
+      .base-item-row { grid-template-columns: 1fr 1fr; }
+      .toast { bottom: calc(var(--mob-nav-h) + 14px + env(safe-area-inset-bottom)); }
     }
   </style>
 </head>
@@ -1698,13 +1539,11 @@
     <header class="topbar">
       <div class="tb-left">
         <button class="icon-btn active hide-mob" id="btnToggleLeft" title="Brain Dump & Calendário">
-          <!-- Pictograma painel esquerdo -->
           <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
         </button>
 
         <div class="brand">
           <span class="brand-mark" aria-hidden="true">
-            <!-- Pictograma geométrico japonês (ondas / círculo calmo) -->
             <svg class="ico ico-sm" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="8.5"/>
               <path d="M5.5 13.5c2-1.8 4.5-1.8 6.5 0s4.5 1.8 6.5 0"/>
@@ -1731,17 +1570,14 @@
       <nav class="tb-center" aria-label="Visões">
         <div class="segmented">
           <button class="seg-btn active" data-view="tasks">
-            <!-- Pictograma Tarefas -->
             <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="5" width="4.5" height="4.5" rx="1"/><line x1="11.5" y1="7.2" x2="20" y2="7.2"/><rect x="4" y="14.5" width="4.5" height="4.5" rx="1"/><line x1="11.5" y1="16.8" x2="20" y2="16.8"/></svg>
             <span>Tarefas</span>
           </button>
           <button class="seg-btn" data-view="calendar">
-            <!-- Pictograma Calendário -->
             <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="3" x2="8" y2="6.5"/><line x1="16" y1="3" x2="16" y2="6.5"/></svg>
             <span>Calendário</span>
           </button>
           <button class="seg-btn" data-view="projects">
-            <!-- Pictograma Projetos (losango geométrico JIS) -->
             <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 3.5 20.5 12 12 20.5 3.5 12"/><circle cx="12" cy="12" r="2.2"/></svg>
             <span>Projetos</span>
           </button>
@@ -1749,36 +1585,71 @@
       </nav>
 
       <div class="tb-right">
-        <button class="btn btn-soft hide-mob" id="btnApplyBase" title="Carregar Semana Base">
+        <button class="btn btn-soft hide-mob" id="btnApplyBase" title="Aplicar sua Semana Base">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Semana Base</span>
+        </button>
+
+        <button class="icon-btn" id="btnOpenSettings" title="Personalizar (Categorias, Sono/Trabalho, Semana Base)">
+          <!-- Pictograma sliders minimalista -->
+          <svg class="ico" viewBox="0 0 24 24">
+            <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="#FFFFFF"/>
+            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#FFFFFF"/>
+            <line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2" fill="#FFFFFF"/>
+          </svg>
         </button>
 
         <button class="icon-btn" id="btnOpenSync" title="Sincronização e Backup">
           <span class="sync-dot" id="syncDot"></span>
         </button>
 
-        <button class="icon-btn active hide-mob" id="btnToggleRight" title="Agenda do Dia (Timebox)">
-          <!-- Pictograma painel direito / relógio -->
+        <button class="icon-btn active hide-mob" id="btnToggleRight" title="Timebox do Dia">
           <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
         </button>
 
         <div class="menu-anchor">
-          <button class="icon-btn" id="btnMore" title="Opções">
+          <button class="icon-btn" id="btnMore" title="Mais opções">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></svg>
           </button>
 
           <div class="dropdown" id="moreDropdown">
+            <div class="dd-sec">Personalizar</div>
+            <button class="dd-item" data-open-cfg="categories">
+              <span class="dd-left">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1.2"/><circle cx="14.5" cy="10" r="1.2"/><circle cx="12" cy="14.5" r="1.2"/></svg>
+                Categorias & Cores
+              </span>
+            </button>
+            <button class="dd-item" data-open-cfg="schedule">
+              <span class="dd-left">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15.5 14"/></svg>
+                Sono, Trabalho & Cortes
+              </span>
+            </button>
+            <button class="dd-item" data-open-cfg="base">
+              <span class="dd-left">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
+                Editar Semana Base
+              </span>
+            </button>
+
+            <div class="dd-div"></div>
             <div class="dd-sec">Rotina</div>
             <button class="dd-item" id="menuApplyBase">
               <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="12" y1="9" x2="12" y2="15"/></svg>
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Aplicar Semana Base
+              </span>
+            </button>
+            <button class="dd-item" id="menuSaveAsBase">
+              <span class="dd-left">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 5h11l3 3v11H5z"/><rect x="8" y="5" width="7" height="5"/></svg>
+                Salvar semana atual como Base
               </span>
             </button>
             <button class="dd-item" id="menuPresencial">
               <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="12" y1="16" x2="12" y2="20.5"/></svg>
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
                 Dia Presencial
               </span>
             </button>
@@ -1794,23 +1665,6 @@
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
                 Mover pendentes p/ hoje
               </span>
-            </button>
-
-            <div class="dd-div"></div>
-            <div class="dd-sec">Grade</div>
-            <button class="dd-item" id="menuWeekStart">
-              <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><line x1="3.5" y1="10" x2="20.5" y2="10"/></svg>
-                Início da semana
-              </span>
-              <span class="dd-badge on" id="tagWeekStart">Seg</span>
-            </button>
-            <button class="dd-item" id="menuBands">
-              <span class="dd-left">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1"/><rect x="4" y="15" width="16" height="5" rx="1"/></svg>
-                Faixas Sono & Trabalho
-              </span>
-              <span class="dd-badge on" id="tagBands">ON</span>
             </button>
 
             <div class="dd-div"></div>
@@ -1832,19 +1686,12 @@
       </div>
     </header>
 
-    <!-- FAIXA DE ALOCAÇÃO POR TOQUE (só aparece ao selecionar uma tarefa) -->
-    <div class="assign-bar" id="assignBar">
-      <span id="assignBarText"></span>
-      <button class="btn btn-outline" id="btnCancelAssign" style="height:24px;padding:0 8px;font-size:11px;">Cancelar</button>
-    </div>
-
     <!-- WORKSPACE 3 COLUNAS -->
     <div class="workspace">
-      <!-- ESQUERDA: BRAIN DUMP + MINI CALENDÁRIO SEMPRE VISÍVEL -->
+      <!-- ESQUERDA: BRAIN DUMP + MINI CALENDÁRIO -->
       <aside class="left-pane" id="leftPane">
         <div class="pane-head">
           <div class="pane-title">
-            <!-- Pictograma japonês minimalista de Brain Dump (caixa de entrada / mente clara) -->
             <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><line x1="9" y1="19" x2="15" y2="19"/><line x1="12" y1="16" x2="12" y2="19"/></svg>
             <span>Brain Dump</span>
           </div>
@@ -1859,16 +1706,11 @@
             </button>
           </div>
           <div class="input-row">
-            <select id="dumpCat" class="select-xs" style="flex:1;">
-              <option value="essencial">Essencial</option>
-              <option value="treino">Treino</option>
-              <option value="criativo">Criativo</option>
-              <option value="casa">Casa & Pets</option>
-              <option value="pessoal">Pessoal</option>
-              <option value="trabalho">Trabalho</option>
-            </select>
+            <select id="dumpCat" class="select-xs" style="flex:1;"></select>
             <select id="dumpDur" class="select-xs" style="width:62px;">
+              <option value="15">0:15</option>
               <option value="30">0:30</option>
+              <option value="45">0:45</option>
               <option value="60" selected>1:00</option>
               <option value="90">1:30</option>
               <option value="120">2:00</option>
@@ -1878,18 +1720,10 @@
           </div>
         </form>
 
-        <div class="cat-filters" id="catFilters">
-          <button class="f-chip active" data-cat="all">Todas</button>
-          <button class="f-chip" data-cat="essencial"><span class="dot dot-essencial"></span>Essencial</button>
-          <button class="f-chip" data-cat="treino"><span class="dot dot-treino"></span>Treino</button>
-          <button class="f-chip" data-cat="criativo"><span class="dot dot-criativo"></span>Criativo</button>
-          <button class="f-chip" data-cat="casa"><span class="dot dot-casa"></span>Casa</button>
-          <button class="f-chip" data-cat="pessoal"><span class="dot dot-pessoal"></span>Pessoal</button>
-        </div>
+        <div class="cat-filters" id="catFilters"></div>
 
-        <div class="dump-list" id="dumpList"></div>
+        <div class="dump-list" id="dumpList" data-list-type="dump"></div>
 
-        <!-- MINI CALENDÁRIO SEMPRE VISÍVEL -->
         <div class="mini-cal-wrap">
           <div class="mini-cal-head">
             <button class="icon-btn" id="btnPrevMonth" style="width:24px;height:24px;">
@@ -1904,14 +1738,12 @@
         </div>
       </aside>
 
-      <!-- CENTRO: TAREFAS / CALENDÁRIO / PROJETOS (+ TERAPIA) -->
+      <!-- CENTRO -->
       <main class="center-pane" id="centerPane">
-        <!-- VIEW 1: TAREFAS -->
         <section class="view-panel active" id="viewTasks">
           <div class="tasks-board-scroll" id="tasksBoard"></div>
         </section>
 
-        <!-- VIEW 2: CALENDÁRIO -->
         <section class="view-panel" id="viewCalendar">
           <div class="cal-scroll" id="calScroll">
             <div class="cal-inner">
@@ -1924,7 +1756,6 @@
           </div>
         </section>
 
-        <!-- VIEW 3: PROJETOS & TERAPIA -->
         <section class="view-panel" id="viewProjects">
           <div class="projects-wrap">
             <div class="subnav-bar">
@@ -1934,7 +1765,6 @@
                   <span>Projetos & Ideias</span>
                 </button>
                 <button class="seg-btn" data-sub="therapy">
-                  <!-- Pictograma calmo (lótus / círculo concêntrico) -->
                   <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>
                   <span>Terapia</span>
                 </button>
@@ -1944,17 +1774,15 @@
                 <span>Novo Projeto</span>
               </button>
             </div>
-
             <div class="projects-scroll" id="projectsContent"></div>
           </div>
         </section>
       </main>
 
-      <!-- DIREITA: TIMEBOX / SCHEDULE DO DIA (< Hoje >) -->
+      <!-- DIREITA: TIMEBOX DO DIA -->
       <aside class="right-pane" id="rightPane">
         <div class="pane-head">
           <div class="pane-title">
-            <!-- Pictograma japonês minimalista de Timebox / Relógio -->
             <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15.2 13.8"/></svg>
             <span>Timebox</span>
           </div>
@@ -1982,7 +1810,7 @@
       </aside>
     </div>
 
-    <!-- NAVEGAÇÃO MOBILE (iPhone) -->
+    <!-- NAVEGAÇÃO MOBILE -->
     <nav class="mobile-nav" aria-label="Navegação Mobile">
       <div class="mobile-nav-inner">
         <button class="mob-tab active" data-mob="tasks">
@@ -2009,7 +1837,7 @@
     </nav>
   </div>
 
-  <!-- MODAL: CRIAR / EDITAR TAREFA -->
+  <!-- MODAL: CRIAR / EDITAR TAREFA (com precisão de 15 min) -->
   <div class="modal-backdrop" id="taskModal">
     <div class="modal">
       <div class="modal-head">
@@ -2027,14 +1855,7 @@
         <div class="grid-2">
           <div class="field">
             <label>Categoria</label>
-            <select id="mCat" class="text-input">
-              <option value="essencial">Essencial</option>
-              <option value="treino">Treino</option>
-              <option value="criativo">Criativo</option>
-              <option value="casa">Casa & Pets</option>
-              <option value="pessoal">Pessoal</option>
-              <option value="trabalho">Trabalho</option>
-            </select>
+            <select id="mCat" class="text-input"></select>
           </div>
           <div class="field">
             <label>Projeto vinculado</label>
@@ -2048,7 +1869,7 @@
             <select id="mDay" class="text-input"></select>
           </div>
           <div class="field">
-            <label>Horário (Timebox)</label>
+            <label>Início (15 em 15m)</label>
             <select id="mStart" class="text-input"></select>
           </div>
         </div>
@@ -2057,17 +1878,19 @@
           <div class="field">
             <label>Duração</label>
             <select id="mDur" class="text-input">
+              <option value="15">0:15</option>
               <option value="30">0:30</option>
+              <option value="45">0:45</option>
               <option value="60">1:00</option>
+              <option value="75">1:15</option>
               <option value="90">1:30</option>
+              <option value="105">1:45</option>
               <option value="120">2:00</option>
               <option value="150">2:30</option>
               <option value="180">3:00</option>
               <option value="240">4:00</option>
               <option value="330">5:30</option>
               <option value="480">8:00</option>
-              <option value="510">8:30</option>
-              <option value="570">9:30</option>
             </select>
           </div>
           <div class="field">
@@ -2106,11 +1929,11 @@
     </div>
   </div>
 
-  <!-- MODAL: NOVO PROJETO -->
+  <!-- MODAL: CRIAR / EDITAR PROJETO -->
   <div class="modal-backdrop" id="projModal">
-    <div class="modal" style="max-width:370px;">
+    <div class="modal" style="max-width:400px;">
       <div class="modal-head">
-        <div class="modal-title">Novo Projeto</div>
+        <div class="modal-title" id="projModalTitle">Novo Projeto</div>
         <button class="icon-btn" id="closeProjModal">
           <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
         </button>
@@ -2118,22 +1941,23 @@
       <div class="modal-body">
         <div class="field">
           <label>Nome do Projeto</label>
-          <input type="text" id="pName" class="text-input" placeholder="Ex.: Viagem de Verão" />
+          <input type="text" id="pName" class="text-input" placeholder="Ex.: Pintura do apartamento" />
         </div>
         <div class="grid-2">
           <div class="field">
-            <label>Categoria / Cor</label>
-            <select id="pCat" class="text-input">
-              <option value="criativo">Criativo</option>
-              <option value="treino">Treino</option>
-              <option value="casa">Casa & Pets</option>
-              <option value="pessoal">Pessoal</option>
-              <option value="essencial">Essencial</option>
-            </select>
+            <label>Categoria</label>
+            <select id="pCat" class="text-input"></select>
           </div>
           <div class="field">
-            <label>Horizonte</label>
+            <label>Horizonte / Tag</label>
             <input type="text" id="pTag" class="text-input" placeholder="Ex.: T1, 1º Sem" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Cor do Projeto</label>
+          <div class="cfg-row">
+            <input type="color" id="pColor" class="color-input" />
+            <div class="swatches" id="projSwatches"></div>
           </div>
         </div>
         <div class="field">
@@ -2145,8 +1969,31 @@
         <span></span>
         <div style="display:flex;gap:6px;">
           <button class="btn btn-outline" id="cancelProj">Cancelar</button>
-          <button class="btn btn-primary" id="saveProj">Criar</button>
+          <button class="btn btn-primary" id="saveProj">Salvar</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSONALIZAR (Categorias, Sono & Trabalho, Semana Base, Grade) -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div class="modal-title">Personalizar</div>
+        <button class="icon-btn" id="closeSettingsModal">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-tabs" id="settingsTabs">
+        <button class="mtab-btn active" data-cfgtab="categories">Categorias & Cores</button>
+        <button class="mtab-btn" data-cfgtab="schedule">Sono & Trabalho</button>
+        <button class="mtab-btn" data-cfgtab="base">Semana Base</button>
+        <button class="mtab-btn" data-cfgtab="grid">Grade</button>
+      </div>
+      <div class="modal-body" id="settingsBody"></div>
+      <div class="modal-foot">
+        <span style="font-size:11px;color:var(--text-faint);">Alterações salvas automaticamente</span>
+        <button class="btn btn-primary" id="btnCloseSettingsDone">Concluir</button>
       </div>
     </div>
   </div>
@@ -2217,31 +2064,75 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'meu2027_planner_v3';
+      const STORAGE_KEY = 'meu2027_planner_v4';
       const START_HOUR = 5;
       const END_HOUR = 24;
       const TOTAL_HOURS = END_HOUR - START_HOUR; // 19h (05:00-00:00)
-      const HOUR_PX = 52; // 26px por 30 min
 
       const DOW_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const DOW_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
       const MONTHS_PT = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
       const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
-      const CAT_LABELS = {
-        essencial: 'Essencial',
-        treino: 'Treino',
-        criativo: 'Criativo',
-        casa: 'Casa & Pets',
-        pessoal: 'Pessoal',
-        trabalho: 'Trabalho'
-      };
+      const PALETTE_SWATCHES = [
+        '#CC4B4B', '#249470', '#7952CC', '#C98924',
+        '#3680BF', '#6D877F', '#D45B8A', '#2B9AAA',
+        '#5C9E3B', '#8C6248'
+      ];
 
       const CHECK_SVG = `<svg viewBox="0 0 12 12"><polyline points="2.2 6.3 4.8 9 9.8 3.2"/></svg>`;
-
       const uid = (p = 't') => `${p}_${Math.random().toString(36).slice(2, 9)}${Date.now().toString(36).slice(-3)}`;
 
-      /* Datas */
+      /* ========================================
+         CORES PASTEL DINÂMICAS A PARTIR DE HEX
+         ======================================== */
+      function hexToRgb(hex) {
+        let h = String(hex || '#258A6E').replace('#', '').trim();
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        const num = parseInt(h, 16);
+        if (Number.isNaN(num)) return { r: 37, g: 138, b: 110 };
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function mixRgb(a, b, t) {
+        return {
+          r: Math.round(a.r * (1 - t) + b.r * t),
+          g: Math.round(a.g * (1 - t) + b.g * t),
+          b: Math.round(a.b * (1 - t) + b.b * t)
+        };
+      }
+
+      function rgbCss(c) { return `rgb(${c.r}, ${c.g}, ${c.b})`; }
+
+      function deriveThemeColors(hex) {
+        const base = hexToRgb(hex);
+        const white = { r: 255, g: 255, b: 255 };
+        const ink = { r: 20, g: 38, b: 33 };
+        const lum = (0.299 * base.r + 0.587 * base.g + 0.114 * base.b) / 255;
+        const bg = mixRgb(base, white, 0.86);
+        const bd = mixRgb(base, white, 0.56);
+        // Se a cor for muito clara (ex.: amarelo), escurece mais o texto para legibilidade
+        const darkFactor = lum > 0.65 ? 0.56 : 0.34;
+        const tx = mixRgb(base, ink, darkFactor);
+        return {
+          bg: rgbCss(bg),
+          bd: rgbCss(bd),
+          tx: rgbCss(tx),
+          dot: hex
+        };
+      }
+
+      function applyColorVars(el, hex) {
+        const c = deriveThemeColors(hex);
+        el.style.setProperty('--c-bg', c.bg);
+        el.style.setProperty('--c-bd', c.bd);
+        el.style.setProperty('--c-tx', c.tx);
+        el.style.setProperty('--c-dot', c.dot);
+      }
+
+      /* ========================================
+         DATAS & HORAS
+         ======================================== */
       function toISO(d) {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
@@ -2249,9 +2140,7 @@
         const [y, m, d] = iso.split('-').map(Number);
         return new Date(y, m - 1, d);
       }
-      function addDays(d, n) {
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-      }
+      function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
       function getStartOfWeek(d, mondayFirst) {
         const day = d.getDay();
         const diff = mondayFirst ? (day === 0 ? -6 : 1 - day) : -day;
@@ -2267,6 +2156,12 @@
         const m = minsFromMidnight % 60;
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       }
+      function parseHHMM(str) {
+        if (!str || !str.includes(':')) return null;
+        const [h, m] = str.split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
       function formatDurClock(mins) {
         const h = Math.floor(mins / 60);
         const m = mins % 60;
@@ -2276,123 +2171,175 @@
         return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
 
-      /* Projetos padrão 2027 (vinculados às tasks!) */
+      /* ========================================
+         DEFAULTS PERSONALIZÁVEIS
+         ======================================== */
+      function defaultCategories() {
+        return [
+          { id: 'essencial', name: 'Essencial', color: '#CC4B4B', isEssentialDefault: true },
+          { id: 'treino',    name: 'Treino',    color: '#249470', isEssentialDefault: false },
+          { id: 'criativo',  name: 'Criativo',  color: '#7952CC', isEssentialDefault: false },
+          { id: 'casa',      name: 'Casa & Pets', color: '#C98924', isEssentialDefault: false },
+          { id: 'pessoal',   name: 'Pessoal',   color: '#3680BF', isEssentialDefault: false },
+          { id: 'trabalho',  name: 'Trabalho',  color: '#6D877F', isWorkCat: true }
+        ];
+      }
+
+      function defaultScheduleConfig() {
+        return {
+          sleepWake: '07:00',
+          sleepBed: '23:00',
+          guardWorkOn: true,
+          guardWorkTime: '18:45',
+          guardSleepOn: true,
+          guardSleepTime: '22:30',
+          // dow 0=Dom .. 6=Sáb
+          workDays: {
+            0: { enabled: false, start1: '09:00', end1: '18:00', start2: '', end2: '' },
+            1: { enabled: true,  start1: '09:00', end1: '18:36', start2: '', end2: '' },
+            2: { enabled: true,  start1: '09:00', end1: '10:00', start2: '14:00', end2: '19:30' },
+            3: { enabled: true,  start1: '09:00', end1: '18:36', start2: '', end2: '' },
+            4: { enabled: true,  start1: '09:00', end1: '18:36', start2: '', end2: '' },
+            5: { enabled: true,  start1: '09:00', end1: '17:36', start2: '', end2: '' },
+            6: { enabled: false, start1: '09:00', end1: '18:00', start2: '', end2: '' }
+          },
+          officeBandStart: '08:10',
+          officeBandEnd: '19:00'
+        };
+      }
+
       function defaultProjects() {
         return [
-          { id: 'proj_pintura', name: 'Pintura do apartamento', cat: 'casa', tag: '1º Sem', note: 'Concluir no primeiro semestre em etapas de fim de semana.' },
-          { id: 'proj_tecido', name: 'Tecido & Apresentação', cat: 'treino', tag: '2027', note: 'Encaixar 1–2x/sem via Wellhub visando apresentações.' },
-          { id: 'proj_lives', name: 'Lives na Twitch', cat: 'criativo', tag: 'T1', note: 'Estruturar setup e manter 2 blocos leves na semana.' },
-          { id: 'proj_podcast', name: 'Podcast Esverdeando', cat: 'criativo', tag: 'T2', note: 'Definir formato, piloto e janela real de produção.' },
-          { id: 'proj_desenho', name: 'Curso de Desenho', cat: 'criativo', tag: 'T1', note: 'Aulas às terças (10:30–13:00).' },
-          { id: 'proj_handstand', name: 'Base Handstand', cat: 'treino', tag: '2027', note: 'Mobilidade e força em blocos curtos.' }
+          { id: 'proj_pintura',   name: 'Pintura do apartamento', cat: 'casa',     color: '#C98924', tag: '1º Sem', note: 'Concluir no primeiro semestre em etapas de fim de semana.' },
+          { id: 'proj_tecido',    name: 'Tecido & Apresentação',  cat: 'treino',   color: '#249470', tag: '2027',   note: 'Encaixar 1–2x/sem via Wellhub visando apresentações.' },
+          { id: 'proj_lives',     name: 'Lives na Twitch',        cat: 'criativo', color: '#7952CC', tag: 'T1',     note: 'Estruturar setup e manter 2 blocos leves na semana.' },
+          { id: 'proj_podcast',   name: 'Podcast Esverdeando',    cat: 'criativo', color: '#2B9AAA', tag: 'T2',     note: 'Definir formato, piloto e janela real de produção.' },
+          { id: 'proj_desenho',   name: 'Curso de Desenho',       cat: 'criativo', color: '#D45B8A', tag: 'T1',     note: 'Aulas às terças (10:30–13:00).' },
+          { id: 'proj_handstand', name: 'Base Handstand',         cat: 'treino',   color: '#5C9E3B', tag: '2027',   note: 'Mobilidade e força em blocos curtos.' }
         ];
       }
 
-      /* Tarefas padrão no Brain Dump (sem emojis, já vinculadas a projetos) */
-      function defaultDumpTasks() {
-        return [
-          { id: uid(), title: 'Aula de Tecido (Wellhub)', cat: 'treino', dur: 60, date: null, start: null, done: false, essential: false, projectId: 'proj_tecido', subtasks: [], notes: 'Trocar por 1 dia de academia quando abrir vaga.' },
-          { id: uid(), title: 'Live Twitch #1', cat: 'criativo', dur: 120, date: null, start: null, done: false, essential: false, projectId: 'proj_lives', subtasks: [], notes: '' },
-          { id: uid(), title: 'Live Twitch #2', cat: 'criativo', dur: 120, date: null, start: null, done: false, essential: false, projectId: 'proj_lives', subtasks: [], notes: '' },
-          { id: uid(), title: 'Roteiro piloto Esverdeando', cat: 'criativo', dur: 60, date: null, start: null, done: false, essential: false, projectId: 'proj_podcast', subtasks: [], notes: '' },
-          { id: uid(), title: 'Pintar parede da sala', cat: 'casa', dur: 120, date: null, start: null, done: false, essential: false, projectId: 'proj_pintura', subtasks: [], notes: '' },
-          { id: uid(), title: 'Caixinha do gato (1/2)', cat: 'casa', dur: 30, date: null, start: null, done: false, essential: true, projectId: null, subtasks: [], notes: '' },
-          { id: uid(), title: 'Caixinha do gato (2/2)', cat: 'casa', dur: 30, date: null, start: null, done: false, essential: true, projectId: null, subtasks: [], notes: '' },
-          { id: uid(), title: 'Aspirar apartamento', cat: 'casa', dur: 30, date: null, start: null, done: false, essential: false, projectId: null, subtasks: [], notes: '' },
-          { id: uid(), title: 'Treino base handstand', cat: 'treino', dur: 30, date: null, start: null, done: false, essential: false, projectId: 'proj_handstand', subtasks: [], notes: '' },
-          { id: uid(), title: 'Leitura', cat: 'pessoal', dur: 30, date: null, start: null, done: false, essential: false, projectId: null, subtasks: [], notes: '' },
-          { id: uid(), title: 'Preparar pauta terapia', cat: 'essencial', dur: 30, date: null, start: null, done: false, essential: false, projectId: null, subtasks: [], notes: '' }
-        ];
-      }
-
-      /* Semana Base (sem Vini na segunda, sem emojis) */
-      function buildBaseWeekTasks(weekDates) {
+      // Semana Base editável (armazenada em state.baseTemplate — sem Vini na segunda)
+      function defaultBaseTemplate() {
         const list = [];
-        const add = (dow, startH, startM, dur, title, cat, essential = false, projectId = null, notes = '') => {
-          const target = weekDates.find(d => d.getDay() === dow);
-          if (!target) return;
-          list.push({
-            id: uid(),
-            title,
-            cat,
-            dur,
-            date: toISO(target),
-            start: startH !== null ? startH * 60 + startM : null,
-            done: false,
-            essential,
-            projectId,
-            subtasks: [],
-            notes,
-            fixed: true
-          });
+        const add = (dow, start, dur, title, cat, essential = false, projectId = null, notes = '') => {
+          list.push({ id: uid('bt'), dow, start, dur, title, cat, essential, projectId, notes });
         };
-
-        // Seg (1), Qua (3), Qui (4), Sex (5)
         [1, 3, 4, 5].forEach(dow => {
-          add(dow, 7, 0, 30, 'Passeio Zuka', 'essencial', true);
-          add(dow, 7, 30, 60, 'Academia', 'treino', false, null, '11 min caminhada + treino');
-          add(dow, 8, 30, 30, 'Café da manhã', 'essencial', true);
-          add(dow, 19, 0, 30, 'Passeio Zuka noite', 'essencial', true);
+          add(dow, 7 * 60,      30, 'Passeio Zuka',       'essencial', true);
+          add(dow, 7 * 60 + 30, 60, 'Academia',           'treino',    false, null, '11 min caminhada + treino');
+          add(dow, 8 * 60 + 30, 30, 'Café da manhã',      'essencial', true);
+          add(dow, 19 * 60,     30, 'Passeio Zuka noite', 'essencial', true);
         });
+        add(2, 7 * 60,      30,  'Passeio Zuka',       'essencial', true);
+        add(2, 8 * 60,      30,  'Café da manhã',      'essencial', true);
+        add(2, 10 * 60 + 30, 150, 'Curso de desenho',  'criativo',  true, 'proj_desenho');
+        add(2, 19 * 60 + 30, 30,  'Passeio Zuka noite','essencial', true);
 
-        // Terça (2) — Curso de Desenho
-        add(2, 7, 0, 30, 'Passeio Zuka', 'essencial', true);
-        add(2, 8, 0, 30, 'Café da manhã', 'essencial', true);
-        add(2, 10, 30, 150, 'Curso de desenho', 'criativo', true, 'proj_desenho');
-        add(2, 19, 30, 30, 'Passeio Zuka noite', 'essencial', true);
+        add(3, 16 * 60, 60, 'Terapia (quinzenal)', 'pessoal', true);
+        [1, 3, 5].forEach(dow => add(dow, 22 * 60, 30, 'Yoga + Finfim', 'pessoal', false));
 
-        // Quarta (3) — Terapia
-        add(3, 16, 0, 60, 'Terapia (quinzenal)', 'pessoal', true);
+        add(6, 8 * 60,      30,  'Passeio Zuka',            'essencial', true);
+        add(6, 9 * 60 + 30, 120, 'Mercado + faxina',        'casa',      false);
+        add(6, 14 * 60,     120, 'Etapa pintura apê',       'casa',      false, 'proj_pintura');
 
-        // Yoga / Planner noite (Seg, Qua, Sex)
-        [1, 3, 5].forEach(dow => add(dow, 22, 0, 30, 'Yoga + Finfim', 'pessoal', false));
-
-        // Sábado (6)
-        add(6, 8, 0, 30, 'Passeio Zuka', 'essencial', true);
-        add(6, 9, 30, 120, 'Mercado + faxina', 'casa', false);
-        add(6, 14, 0, 120, 'Etapa pintura apê', 'casa', false, 'proj_pintura');
-
-        // Domingo (0)
-        add(0, 8, 0, 30, 'Passeio Zuka', 'essencial', true);
-        add(0, 15, 0, 120, 'Cozinhar marmitas + Zuka', 'casa', true);
-        add(0, 18, 30, 30, 'Revisão semanal', 'essencial', true);
-
+        add(0, 8 * 60,      30,  'Passeio Zuka',            'essencial', true);
+        add(0, 15 * 60,     120, 'Cozinhar marmitas + Zuka','casa',      true);
+        add(0, 18 * 60 + 30, 30, 'Revisão semanal',         'essencial', true);
         return list;
       }
 
-      /* Estado Global */
+      function defaultDumpTasks() {
+        const arr = [
+          { title: 'Aula de Tecido (Wellhub)', cat: 'treino', dur: 60, essential: false, projectId: 'proj_tecido', notes: 'Trocar por 1 dia de academia quando abrir vaga.' },
+          { title: 'Live Twitch #1', cat: 'criativo', dur: 120, essential: false, projectId: 'proj_lives', notes: '' },
+          { title: 'Live Twitch #2', cat: 'criativo', dur: 120, essential: false, projectId: 'proj_lives', notes: '' },
+          { title: 'Roteiro piloto Esverdeando', cat: 'criativo', dur: 60, essential: false, projectId: 'proj_podcast', notes: '' },
+          { title: 'Pintar parede da sala', cat: 'casa', dur: 120, essential: false, projectId: 'proj_pintura', notes: '' },
+          { title: 'Caixinha do gato (1/2)', cat: 'casa', dur: 30, essential: true, projectId: null, notes: '' },
+          { title: 'Caixinha do gato (2/2)', cat: 'casa', dur: 30, essential: true, projectId: null, notes: '' },
+          { title: 'Aspirar apartamento', cat: 'casa', dur: 30, essential: false, projectId: null, notes: '' },
+          { title: 'Treino base handstand', cat: 'treino', dur: 30, essential: false, projectId: 'proj_handstand', notes: '' },
+          { title: 'Leitura', cat: 'pessoal', dur: 30, essential: false, projectId: null, notes: '' },
+          { title: 'Preparar pauta terapia', cat: 'essencial', dur: 30, essential: false, projectId: null, notes: '' }
+        ];
+        return arr.map((x, idx) => ({
+          id: uid(), ...x, date: null, start: null, done: false, order: idx * 10, subtasks: []
+        }));
+      }
+
+      function instantiateBaseWeek(weekDates, template) {
+        return template.map((item, idx) => {
+          const target = weekDates.find(d => d.getDay() === item.dow);
+          if (!target) return null;
+          return {
+            id: uid(),
+            title: item.title,
+            cat: item.cat,
+            dur: item.dur,
+            date: toISO(target),
+            start: item.start,
+            done: false,
+            essential: !!item.essential,
+            projectId: item.projectId || null,
+            subtasks: [],
+            notes: item.notes || '',
+            fixed: true,
+            order: (item.start !== null ? item.start : 2000) + idx
+          };
+        }).filter(Boolean);
+      }
+
+      /* ========================================
+         ESTADO GLOBAL
+         ======================================== */
       const todayDate = new Date();
       const todayIso = toISO(todayDate);
 
       let state = loadState();
-      let currentView = 'tasks'; // 'tasks' | 'calendar' | 'projects'
-      let projectsSub = 'projects'; // 'projects' | 'therapy'
+      let currentView = 'tasks';
+      let projectsSub = 'projects';
+      let settingsTab = 'categories';
       let anchorDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
-      let focusDayIso = todayIso; // Dia exibido no Timebox da direita
+      let focusDayIso = todayIso;
       let calMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
       let dumpFilter = 'all';
-      let selectedTaskId = null; // toque-para-alocar
-      let dragTaskId = null;
       let editingTaskId = null;
-      let modalDraft = null;
+      let editingProjId = null;
       let tempSubtasks = [];
+      let suppressClickUntil = 0;
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('meu2027_planner_v3');
           if (raw) {
             const p = JSON.parse(raw);
             p.settings = Object.assign({
               weekStartsOnMonday: true,
               minimalMode: false,
               showBands: true,
+              snapMinutes: 15,
+              hourHeight: 64,
               leftOpen: true,
               rightOpen: true,
               officeDates: {},
               syncUrl: ''
             }, p.settings || {});
+            if (!Array.isArray(p.categories) || !p.categories.length) p.categories = defaultCategories();
+            if (!p.schedule) p.schedule = defaultScheduleConfig();
+            if (!Array.isArray(p.baseTemplate)) p.baseTemplate = defaultBaseTemplate();
             if (!Array.isArray(p.projects)) p.projects = defaultProjects();
+            // Garante cor em projetos migrados da v3
+            p.projects.forEach(pr => {
+              if (!pr.color) {
+                const c = p.categories.find(x => x.id === pr.cat);
+                pr.color = c ? c.color : '#258A6E';
+              }
+            });
             if (!Array.isArray(p.tasks)) p.tasks = [];
+            p.tasks.forEach((t, idx) => {
+              if (typeof t.order !== 'number') t.order = (t.start !== null ? t.start : 2000) + idx;
+            });
             if (typeof p.therapyNotes !== 'string') p.therapyNotes = '';
             return p;
           }
@@ -2400,18 +2347,24 @@
 
         const start = getStartOfWeek(todayDate, true);
         const weekDates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+        const baseTpl = defaultBaseTemplate();
         return {
           settings: {
             weekStartsOnMonday: true,
             minimalMode: false,
             showBands: true,
+            snapMinutes: 15,
+            hourHeight: 64,
             leftOpen: true,
             rightOpen: true,
             officeDates: {},
             syncUrl: ''
           },
+          categories: defaultCategories(),
+          schedule: defaultScheduleConfig(),
+          baseTemplate: baseTpl,
           projects: defaultProjects(),
-          tasks: [...defaultDumpTasks(), ...buildBaseWeekTasks(weekDates)],
+          tasks: [...defaultDumpTasks(), ...instantiateBaseWeek(weekDates, baseTpl)],
           therapyNotes: '• Limites sociais sem culpa\n• Manter café da manhã antes do trabalho\n',
           updatedAt: new Date().toISOString()
         };
@@ -2432,30 +2385,56 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.remove('show'), 2000);
+        el._t = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      function getHourPx() { return Number(state.settings.hourHeight) || 64; }
+      function getSnapMin() { return Number(state.settings.snapMinutes) || 15; }
+
+      function getCategory(id) {
+        return state.categories.find(c => c.id === id) || state.categories[0] || { id: 'default', name: 'Geral', color: '#258A6E' };
+      }
+      function getProject(id) { return state.projects.find(p => p.id === id) || null; }
+
+      function getTaskColor(t) {
+        const proj = getProject(t.projectId);
+        if (proj && proj.color) return proj.color;
+        return getCategory(t.cat).color;
+      }
+
+      function isEssential(t) {
+        const cat = getCategory(t.cat);
+        return !!(t.essential || cat.isEssentialDefault);
+      }
+
+      function isWorkTask(t) {
+        const cat = getCategory(t.cat);
+        return !!(cat.isWorkCat || t.cat === 'trabalho');
+      }
+
+      function sumDayMinutes(iso) {
+        return state.tasks
+          .filter(t => t.date === iso && !isWorkTask(t))
+          .reduce((acc, t) => acc + (t.dur || 30), 0);
+      }
+
+      function getVisibleWeekDates() {
+        const start = getStartOfWeek(anchorDate, state.settings.weekStartsOnMonday);
+        return Array.from({ length: 7 }, (_, i) => addDays(start, i));
       }
 
       /* Sync Cloud */
-      function setSyncDot(cls) {
-        document.getElementById('syncDot').className = 'sync-dot' + (cls ? ' ' + cls : '');
-      }
+      function setSyncDot(cls) { document.getElementById('syncDot').className = 'sync-dot' + (cls ? ' ' + cls : ''); }
 
       async function pushToCloud() {
         const url = (state.settings.syncUrl || '').trim();
         if (!url) return;
         setSyncDot('syncing');
         try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(state)
-          });
+          await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
           setSyncDot('ok');
           document.getElementById('syncStatusText').textContent = 'Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        } catch {
-          setSyncDot('err');
-        }
+        } catch { setSyncDot('err'); }
       }
 
       async function pullFromCloud() {
@@ -2470,60 +2449,253 @@
             saveState(false);
             renderAll();
             setSyncDot('ok');
-            showToast('Atualizado da nuvem.');
-          } else {
-            setSyncDot('err');
-            showToast('Dados inválidos na nuvem.');
+            showToast('Atualizado da nuvem');
+          } else { setSyncDot('err'); showToast('Dados inválidos'); }
+        } catch { setSyncDot('err'); showToast('Erro ao buscar da nuvem'); }
+      }
+
+      /* ========================================
+         CUSTOM POINTER DRAG & DROP (ZERO SELEÇÃO + 15 MIN)
+         ======================================== */
+      let activeDrag = null;
+
+      function attachDragBehavior(el, task, sourceType) {
+        el.addEventListener('pointerdown', (e) => {
+          // Ignora cliques em botões internos, checkbox, alças de resize ou botão direito
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.target.closest('.chk, .resize-handle-bottom, .resize-handle-top, button, input, select')) return;
+
+          const isTouch = e.pointerType === 'touch';
+          if (!isTouch) {
+            e.preventDefault(); // Evita qualquer seleção de texto no mouse e Apple Pencil
           }
-        } catch {
-          setSyncDot('err');
-          showToast('Erro ao buscar da nuvem.');
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const rect = el.getBoundingClientRect();
+          const grabOffsetY = sourceType === 'timeline' ? (e.clientY - rect.top) : 14;
+
+          let started = false;
+          let holdTimer = null;
+
+          const beginDrag = (ev) => {
+            if (started) return;
+            started = true;
+            document.body.classList.add('is-dragging');
+            el.classList.add('is-dragging-source');
+
+            // Cria clone flutuante leve
+            const ghost = document.createElement('div');
+            ghost.className = 'drag-floating-clone';
+            applyColorVars(ghost, getTaskColor(task));
+            ghost.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(task.title)}</span><span style="font-size:10.5px;opacity:0.8;">${formatDurClock(task.dur)}</span>`;
+            document.body.appendChild(ghost);
+
+            activeDrag = {
+              task,
+              sourceEl: el,
+              sourceType,
+              grabOffsetY,
+              ghost,
+              dropGhostEl: null,
+              dropIndicatorEl: null,
+              target: null
+            };
+            updateDragPosition(ev.clientX, ev.clientY);
+          };
+
+          if (isTouch) {
+            holdTimer = setTimeout(() => beginDrag({ clientX: startX, clientY: startY }), 180);
+          }
+
+          const onMove = (ev) => {
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (!started) {
+              if (isTouch) {
+                if (Math.hypot(dx, dy) > 8) {
+                  clearTimeout(holdTimer);
+                  cleanupListeners();
+                }
+                return;
+              } else if (Math.hypot(dx, dy) > 5) {
+                beginDrag(ev);
+              } else {
+                return;
+              }
+            }
+            ev.preventDefault();
+            updateDragPosition(ev.clientX, ev.clientY);
+          };
+
+          const onUp = () => {
+            clearTimeout(holdTimer);
+            cleanupListeners();
+            if (started && activeDrag) {
+              commitDrag();
+              suppressClickUntil = Date.now() + 260;
+            }
+          };
+
+          const cleanupListeners = () => {
+            window.removeEventListener('pointermove', onMove, { passive: false });
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+          };
+
+          window.addEventListener('pointermove', onMove, { passive: false });
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        });
+      }
+
+      function clearDropVisuals() {
+        if (!activeDrag) return;
+        if (activeDrag.dropGhostEl) {
+          activeDrag.dropGhostEl.remove();
+          activeDrag.dropGhostEl = null;
+        }
+        if (activeDrag.dropIndicatorEl) {
+          activeDrag.dropIndicatorEl.remove();
+          activeDrag.dropIndicatorEl = null;
+        }
+        document.querySelectorAll('.drop-target-active').forEach(x => x.classList.remove('drop-target-active'));
+      }
+
+      function updateDragPosition(clientX, clientY) {
+        if (!activeDrag) return;
+        const { ghost, task, grabOffsetY } = activeDrag;
+        ghost.style.left = Math.min(window.innerWidth - 220, Math.max(8, clientX - 80)) + 'px';
+        ghost.style.top = Math.min(window.innerHeight - 44, Math.max(8, clientY - 18)) + 'px';
+
+        // Descobre o que está debaixo do ponteiro
+        const elUnder = document.elementFromPoint(clientX, clientY);
+        clearDropVisuals();
+        activeDrag.target = null;
+        if (!elUnder) return;
+
+        // 1. Sobre uma coluna horária (Calendário ou Timebox)
+        const lane = elUnder.closest('.day-lane');
+        if (lane) {
+          lane.classList.add('drop-target-active');
+          const hourPx = getHourPx();
+          const snap = getSnapMin();
+          const rect = lane.getBoundingClientRect();
+          const rawY = clientY - rect.top - grabOffsetY;
+          const rawMinsFromStart = (rawY / hourPx) * 60;
+          let snappedFromStart = Math.round(rawMinsFromStart / snap) * snap;
+          const maxStartRel = TOTAL_HOURS * 60 - Math.min(task.dur, 60);
+          snappedFromStart = Math.max(0, Math.min(maxStartRel, snappedFromStart));
+          const startMin = START_HOUR * 60 + snappedFromStart;
+
+          // Desenha prévia exata na grade
+          const dg = document.createElement('div');
+          dg.className = 'drop-ghost-block';
+          dg.style.top = ((snappedFromStart / 60) * hourPx + 1) + 'px';
+          dg.style.height = Math.max(20, (task.dur / 60) * hourPx - 2) + 'px';
+          dg.innerHTML = `
+            <span class="drop-ghost-time">${formatHHMM(startMin)} – ${formatHHMM(startMin + task.dur)}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(task.title)}</span>
+          `;
+          lane.appendChild(dg);
+          activeDrag.dropGhostEl = dg;
+          activeDrag.target = { type: 'timeline', date: lane.dataset.date, start: startMin };
+          return;
+        }
+
+        // 2. Sobre lista de tarefas de um dia (visão Tarefas) ou Brain Dump
+        const listEl = elUnder.closest('.dtc-list, .dump-list');
+        if (listEl) {
+          listEl.classList.add('drop-target-active');
+          const cards = Array.from(listEl.querySelectorAll('.task-card:not(.is-dragging-source)'));
+          let insertBeforeEl = null;
+          let insertIndex = cards.length;
+          for (let i = 0; i < cards.length; i++) {
+            const r = cards[i].getBoundingClientRect();
+            if (clientY < r.top + r.height / 2) {
+              insertBeforeEl = cards[i];
+              insertIndex = i;
+              break;
+            }
+          }
+          const line = document.createElement('div');
+          line.className = 'drop-line-indicator';
+          if (insertBeforeEl) listEl.insertBefore(line, insertBeforeEl);
+          else listEl.appendChild(line);
+          activeDrag.dropIndicatorEl = line;
+          activeDrag.target = {
+            type: listEl.dataset.listType === 'dump' ? 'dump' : 'day-list',
+            date: listEl.dataset.date || null,
+            index: insertIndex,
+            orderedIds: cards.map(c => c.dataset.taskId)
+          };
         }
       }
 
-      function getVisibleWeekDates() {
-        const start = getStartOfWeek(anchorDate, state.settings.weekStartsOnMonday);
-        return Array.from({ length: 7 }, (_, i) => addDays(start, i));
-      }
+      function commitDrag() {
+        const drag = activeDrag;
+        clearDropVisuals();
+        if (drag.ghost) drag.ghost.remove();
+        if (drag.sourceEl) drag.sourceEl.classList.remove('is-dragging-source');
+        document.body.classList.remove('is-dragging');
+        activeDrag = null;
 
-      function getProjectById(id) {
-        return state.projects.find(p => p.id === id) || null;
-      }
+        if (!drag.target) return;
+        const t = drag.task;
 
-      function isEssential(t) {
-        return !!(t.essential || t.cat === 'essencial');
-      }
-
-      function sumDayMinutes(iso) {
-        return state.tasks
-          .filter(t => t.date === iso && t.cat !== 'trabalho')
-          .reduce((acc, t) => acc + (t.dur || 30), 0);
+        if (drag.target.type === 'timeline') {
+          t.date = drag.target.date;
+          t.start = drag.target.start;
+          t.order = t.start;
+          saveState();
+          renderAll();
+          showToast(`${formatHHMM(t.start)} – ${formatHHMM(t.start + t.dur)}`);
+        } else if (drag.target.type === 'dump') {
+          t.date = null;
+          t.start = null;
+          const ids = drag.target.orderedIds.slice();
+          ids.splice(drag.target.index, 0, t.id);
+          ids.forEach((id, i) => {
+            const item = state.tasks.find(x => x.id === id);
+            if (item) item.order = i * 10;
+          });
+          saveState();
+          renderAll();
+        } else if (drag.target.type === 'day-list') {
+          const movedToNewDay = t.date !== drag.target.date;
+          t.date = drag.target.date;
+          if (movedToNewDay && drag.sourceType === 'dump') {
+            t.start = null;
+          }
+          const ids = drag.target.orderedIds.slice();
+          ids.splice(drag.target.index, 0, t.id);
+          ids.forEach((id, i) => {
+            const item = state.tasks.find(x => x.id === id);
+            if (item) item.order = i * 10;
+          });
+          saveState();
+          renderAll();
+        }
       }
 
       /* ========================================
          RENDERIZAÇÃO PRINCIPAL
          ======================================== */
       function renderAll() {
+        document.documentElement.style.setProperty('--hour-h', getHourPx() + 'px');
         document.body.classList.toggle('minimal-mode', !!state.settings.minimalMode);
         document.getElementById('minimalPill').classList.toggle('show', !!state.settings.minimalMode);
         document.getElementById('tagMinimal').textContent = state.settings.minimalMode ? 'ON' : 'OFF';
         document.getElementById('tagMinimal').classList.toggle('on', !!state.settings.minimalMode);
-        document.getElementById('tagWeekStart').textContent = state.settings.weekStartsOnMonday ? 'Seg' : 'Dom';
-        document.getElementById('tagBands').textContent = state.settings.showBands ? 'ON' : 'OFF';
-        document.getElementById('tagBands').classList.toggle('on', !!state.settings.showBands);
 
-        // Estado dos painéis laterais no desktop/iPad
-        const leftPane = document.getElementById('leftPane');
-        const rightPane = document.getElementById('rightPane');
-        leftPane.classList.toggle('collapsed', !state.settings.leftOpen);
-        rightPane.classList.toggle('collapsed', !state.settings.rightOpen);
+        document.getElementById('leftPane').classList.toggle('collapsed', !state.settings.leftOpen);
+        document.getElementById('rightPane').classList.toggle('collapsed', !state.settings.rightOpen);
         document.getElementById('btnToggleLeft').classList.toggle('active', !!state.settings.leftOpen);
         document.getElementById('btnToggleRight').classList.toggle('active', !!state.settings.rightOpen);
 
         const weekDates = getVisibleWeekDates();
         renderWeekLabel(weekDates);
-        renderAssignBar();
-        renderProjectSelects();
+        renderCategorySelectorsAndFilters();
         renderBrainDump();
         renderMiniCalendar(weekDates);
         renderTasksView(weekDates);
@@ -2536,57 +2708,65 @@
       function renderWeekLabel(dates) {
         const a = dates[0], b = dates[6];
         const wk = getWeekNumber(a);
-        const m1 = MONTHS_SHORT[a.getMonth()];
-        const m2 = MONTHS_SHORT[b.getMonth()];
-        const txt = m1 === m2
-          ? `${a.getDate()}–${b.getDate()} ${m1}`
-          : `${a.getDate()} ${m1} – ${b.getDate()} ${m2}`;
+        const m1 = MONTHS_SHORT[a.getMonth()], m2 = MONTHS_SHORT[b.getMonth()];
+        const txt = m1 === m2 ? `${a.getDate()}–${b.getDate()} ${m1}` : `${a.getDate()} ${m1} – ${b.getDate()} ${m2}`;
         document.getElementById('weekLabel').innerHTML = `<span class="wk-tag">S${wk}</span><span>${txt}</span>`;
       }
 
-      function renderAssignBar() {
-        const bar = document.getElementById('assignBar');
-        if (!selectedTaskId) {
-          bar.classList.remove('show');
-          return;
-        }
-        const t = state.tasks.find(x => x.id === selectedTaskId);
-        if (!t) {
-          selectedTaskId = null;
-          bar.classList.remove('show');
-          return;
-        }
-        document.getElementById('assignBarText').textContent = `Alocar "${t.title}" (${formatDurClock(t.dur)}): toque em um dia ou horário.`;
-        bar.classList.add('show');
-      }
+      function renderCategorySelectorsAndFilters() {
+        const catOpts = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        const dumpCat = document.getElementById('dumpCat');
+        const curCat = dumpCat.value;
+        dumpCat.innerHTML = catOpts;
+        if (curCat && state.categories.some(c => c.id === curCat)) dumpCat.value = curCat;
 
-      function renderProjectSelects() {
-        const opts = `<option value="">Sem projeto</option>` +
+        const projOpts = `<option value="">Sem projeto</option>` +
           state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
         const dumpProj = document.getElementById('dumpProj');
-        const curDump = dumpProj.value;
-        dumpProj.innerHTML = opts;
-        if (curDump) dumpProj.value = curDump;
+        const curProj = dumpProj.value;
+        dumpProj.innerHTML = projOpts;
+        if (curProj && state.projects.some(p => p.id === curProj)) dumpProj.value = curProj;
+
+        // Chips de filtro dinâmicos
+        const filterWrap = document.getElementById('catFilters');
+        if (dumpFilter !== 'all' && !state.categories.some(c => c.id === dumpFilter)) dumpFilter = 'all';
+        filterWrap.innerHTML = `<button class="f-chip ${dumpFilter === 'all' ? 'active' : ''}" data-cat="all">Todas</button>` +
+          state.categories.map(c => `
+            <button class="f-chip ${dumpFilter === c.id ? 'active' : ''}" data-cat="${c.id}">
+              <span class="dot" style="background:${c.color};"></span>${escapeHtml(c.name)}
+            </button>
+          `).join('');
+        filterWrap.querySelectorAll('.f-chip').forEach(ch => {
+          ch.addEventListener('click', () => {
+            dumpFilter = ch.dataset.cat;
+            renderCategorySelectorsAndFilters();
+            renderBrainDump();
+          });
+        });
       }
 
-      /* ---- CARD DE TAREFA REUTILIZÁVEL (4-B Pastel) ---- */
+      /* ---- CARD DE TAREFA ---- */
       function buildTaskCard(t, context) {
-        const proj = getProjectById(t.projectId);
-        const card = document.createElement('div');
-        card.className = `task-card cat-${t.cat}${t.done ? ' done' : ''}${isEssential(t) ? ' is-essential' : ''}${selectedTaskId === t.id ? ' selected' : ''}`;
-        card.draggable = true;
+        const cat = getCategory(t.cat);
+        const proj = getProject(t.projectId);
+        const colorHex = getTaskColor(t);
 
-        const metaParts = [];
-        metaParts.push(`<span class="tc-meta-item"><span class="dot dot-${t.cat}"></span>${CAT_LABELS[t.cat]}</span>`);
+        const card = document.createElement('div');
+        card.className = `task-card${t.done ? ' done' : ''}${isEssential(t) ? ' is-essential' : ''}`;
+        card.dataset.taskId = t.id;
+        applyColorVars(card, colorHex);
+
+        const meta = [];
+        meta.push(`<span class="tc-meta-item"><span class="dot" style="background:${cat.color};"></span>${escapeHtml(cat.name)}</span>`);
         if (context !== 'dump' && t.start !== null) {
-          metaParts.push(`<span class="tc-meta-item">${formatHHMM(t.start)}</span>`);
+          meta.push(`<span class="tc-meta-item">${formatHHMM(t.start)}</span>`);
         }
         if (proj) {
-          metaParts.push(`<span class="tc-proj-pill" title="${escapeHtml(proj.name)}">${escapeHtml(proj.name)}</span>`);
+          meta.push(`<span class="tc-proj-pill" title="${escapeHtml(proj.name)}">${escapeHtml(proj.name)}</span>`);
         }
         if (t.subtasks && t.subtasks.length) {
           const d = t.subtasks.filter(s => s.done).length;
-          metaParts.push(`<span class="tc-meta-item">${d}/${t.subtasks.length}</span>`);
+          meta.push(`<span class="tc-meta-item">${d}/${t.subtasks.length}</span>`);
         }
 
         card.innerHTML = `
@@ -2595,7 +2775,7 @@
             <div class="tc-title">${escapeHtml(t.title)}</div>
             <span class="tc-dur">${formatDurClock(t.dur)}</span>
           </div>
-          <div class="tc-meta">${metaParts.join('')}</div>
+          <div class="tc-meta">${meta.join('')}</div>
         `;
 
         card.querySelector('.chk').addEventListener('click', (e) => {
@@ -2605,38 +2785,25 @@
           renderAll();
         });
 
-        // Clique abre edição ou, se estiver no Dump com Ctrl/toque rápido no botão, vamos usar: clique no card abre modal de edição; toque longo ou drag move. E se estiver no Dump, adicionamos clique simples para selecionar OU abrir modal!
-        // Melhor UX para iPad + Desktop: clique simples no card abre o modal (onde você pode escolher Dia + Horário + Projeto em 1 toque), e arrastar move diretamente. No Brain Dump, manter um micro-botão de alocar por toque não polui? Ou: no modal já tem Dia + Horário, E no desktop/iPad drag funciona direto!
         card.addEventListener('click', (e) => {
+          if (Date.now() < suppressClickUntil) return;
           e.stopPropagation();
-          if (selectedTaskId === t.id) {
-            selectedTaskId = null;
-            renderAssignBar();
-            return;
-          }
           openEditTaskModal(t.id);
         });
 
-        card.addEventListener('dragstart', (e) => {
-          dragTaskId = t.id;
-          e.dataTransfer.setData('text/plain', t.id);
-          e.dataTransfer.effectAllowed = 'move';
-        });
-        card.addEventListener('dragend', () => { dragTaskId = null; });
-
+        attachDragBehavior(card, t, context);
         return card;
       }
 
       /* ---- BRAIN DUMP ---- */
       function renderBrainDump() {
-        const allDump = state.tasks.filter(t => !t.date);
+        const allDump = state.tasks.filter(t => !t.date).sort((a, b) => (a.order || 0) - (b.order || 0));
         const totalMin = allDump.filter(t => !t.done).reduce((a, b) => a + (b.dur || 30), 0);
         document.getElementById('dumpTotalTime').textContent = formatDurClock(totalMin);
 
         const list = document.getElementById('dumpList');
         const filtered = allDump.filter(t => dumpFilter === 'all' || t.cat === dumpFilter);
         list.innerHTML = '';
-
         if (!filtered.length) {
           list.innerHTML = `<div class="dtc-empty">Nenhuma tarefa aqui.</div>`;
           return;
@@ -2644,27 +2811,7 @@
         filtered.forEach(t => list.appendChild(buildTaskCard(t, 'dump')));
       }
 
-      // Drop de volta no Brain Dump
-      const dumpListEl = document.getElementById('dumpList');
-      dumpListEl.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dumpListEl.classList.add('drag-over');
-      });
-      dumpListEl.addEventListener('dragleave', () => dumpListEl.classList.remove('drag-over'));
-      dumpListEl.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dumpListEl.classList.remove('drag-over');
-        const id = dragTaskId || e.dataTransfer.getData('text/plain');
-        const t = state.tasks.find(x => x.id === id);
-        if (!t) return;
-        t.date = null;
-        t.start = null;
-        dragTaskId = null;
-        saveState();
-        renderAll();
-      });
-
-      /* ---- MINI CALENDÁRIO (sempre visível no canto esquerdo) ---- */
+      /* ---- MINI CALENDÁRIO ---- */
       function renderMiniCalendar(visibleWeekDates) {
         const y = calMonthDate.getFullYear();
         const m = calMonthDate.getMonth();
@@ -2672,7 +2819,7 @@
 
         const visibleSet = new Set(visibleWeekDates.map(toISO));
         const first = new Date(y, m, 1);
-        const gridStart = addDays(first, -first.getDay()); // Dom–Sáb sempre
+        const gridStart = addDays(first, -first.getDay());
 
         const grid = document.getElementById('miniCalGrid');
         grid.innerHTML = '';
@@ -2690,10 +2837,7 @@
           const wkEl = document.createElement('div');
           wkEl.className = 'mc-wk';
           wkEl.textContent = wkNum;
-          wkEl.addEventListener('click', () => {
-            anchorDate = rowStart;
-            renderAll();
-          });
+          wkEl.addEventListener('click', () => { anchorDate = rowStart; renderAll(); });
           grid.appendChild(wkEl);
 
           for (let c = 0; c < 7; c++) {
@@ -2706,17 +2850,13 @@
             if (iso === todayIso) cell.classList.add('is-today');
             if (iso === focusDayIso) cell.classList.add('is-focus-day');
             cell.textContent = d.getDate();
-            cell.addEventListener('click', () => {
-              anchorDate = d;
-              focusDayIso = iso;
-              renderAll();
-            });
+            cell.addEventListener('click', () => { anchorDate = d; focusDayIso = iso; renderAll(); });
             grid.appendChild(cell);
           }
         }
       }
 
-      /* ---- VISÃO 1: TAREFAS (Colunas dos dias — volume claro) ---- */
+      /* ---- VISÃO 1: TAREFAS ---- */
       function renderTasksView(weekDates) {
         const board = document.getElementById('tasksBoard');
         board.innerHTML = '';
@@ -2725,18 +2865,14 @@
           const iso = toISO(d);
           const dayTasks = state.tasks
             .filter(t => t.date === iso)
-            .sort((a, b) => {
-              if (a.start === null && b.start !== null) return -1;
-              if (a.start !== null && b.start === null) return 1;
-              return (a.start || 0) - (b.start || 0);
-            });
+            .sort((a, b) => (a.order || 0) - (b.order || 0));
           const dayMins = sumDayMinutes(iso);
 
           const col = document.createElement('div');
           col.className = `day-tasks-col${iso === todayIso ? ' is-today' : ''}${iso === focusDayIso ? ' is-focus-day' : ''}`;
 
           col.innerHTML = `
-            <div class="dtc-head" title="Abrir este dia no Timebox">
+            <div class="dtc-head" title="Ver no Timebox">
               <div class="dtc-day-title">
                 <span class="dtc-dow">${DOW_SHORT[d.getDay()]}</span>
                 <span class="dtc-date">${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</span>
@@ -2746,31 +2882,20 @@
             <div class="dtc-add-row">
               <input type="text" class="dtc-add-input" placeholder="+ Adicionar tarefa" />
             </div>
-            <div class="dtc-list"></div>
+            <div class="dtc-list" data-list-type="day" data-date="${iso}"></div>
           `;
 
-          // Clicar no cabeçalho seleciona aquele dia no Timebox da direita
-          col.querySelector('.dtc-head').addEventListener('click', () => {
-            focusDayIso = iso;
-            renderAll();
-          });
+          col.querySelector('.dtc-head').addEventListener('click', () => { focusDayIso = iso; renderAll(); });
 
-          // Input rápido direto na coluna do dia
           const inp = col.querySelector('.dtc-add-input');
           inp.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && inp.value.trim()) {
+              const maxOrd = dayTasks.reduce((m, x) => Math.max(m, x.order || 0), 0);
+              const defCat = state.categories.find(c => !c.isWorkCat) || state.categories[0];
               state.tasks.push({
-                id: uid(),
-                title: inp.value.trim(),
-                cat: 'pessoal',
-                dur: 60,
-                date: iso,
-                start: null,
-                done: false,
-                essential: false,
-                projectId: null,
-                subtasks: [],
-                notes: ''
+                id: uid(), title: inp.value.trim(), cat: defCat.id, dur: 60,
+                date: iso, start: null, done: false, essential: false,
+                projectId: null, subtasks: [], notes: '', order: maxOrd + 10
               });
               inp.value = '';
               saveState();
@@ -2785,24 +2910,6 @@
             dayTasks.forEach(t => list.appendChild(buildTaskCard(t, 'day')));
           }
 
-          // Drag & drop na coluna do dia
-          list.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            list.classList.add('drag-over');
-          });
-          list.addEventListener('dragleave', () => list.classList.remove('drag-over'));
-          list.addEventListener('drop', (e) => {
-            e.preventDefault();
-            list.classList.remove('drag-over');
-            const id = dragTaskId || e.dataTransfer.getData('text/plain');
-            const t = state.tasks.find(x => x.id === id);
-            if (!t) return;
-            t.date = iso;
-            dragTaskId = null;
-            saveState();
-            renderAll();
-          });
-
           board.appendChild(col);
         });
       }
@@ -2814,7 +2921,6 @@
 
         weekDates.forEach(d => {
           const iso = toISO(d);
-          const dayMins = sumDayMinutes(iso);
           const head = document.createElement('div');
           head.className = `cal-day-head${iso === todayIso ? ' is-today' : ''}`;
           head.innerHTML = `
@@ -2822,80 +2928,61 @@
               <span class="cdh-dow">${DOW_SHORT[d.getDay()]}</span>
               <span class="cdh-num">${d.getDate()}</span>
             </div>
-            <span class="time-pill">${formatDurClock(dayMins)}</span>
+            <span class="time-pill">${formatDurClock(sumDayMinutes(iso))}</span>
           `;
-          head.addEventListener('click', () => {
-            focusDayIso = iso;
-            renderAll();
-          });
+          head.addEventListener('click', () => { focusDayIso = iso; renderAll(); });
           daysRow.appendChild(head);
         });
 
-        // Faixa "Sem hora" (só aparece se existir alguma tarefa sem horário na semana)
         const alldayRow = document.getElementById('calAlldayRow');
-        const hasAnyUnscheduled = weekDates.some(d => {
-          const iso = toISO(d);
-          return state.tasks.some(t => t.date === iso && t.start === null);
-        });
-        alldayRow.classList.toggle('empty-all', !hasAnyUnscheduled);
+        const hasAny = weekDates.some(d => state.tasks.some(t => t.date === toISO(d) && t.start === null));
+        alldayRow.classList.toggle('empty-all', !hasAny);
         alldayRow.innerHTML = `<div class="allday-gutter">Dia</div>`;
 
         weekDates.forEach(d => {
           const iso = toISO(d);
           const cell = document.createElement('div');
           cell.className = 'allday-cell';
-          const unsched = state.tasks.filter(t => t.date === iso && t.start === null);
-          unsched.forEach(t => {
-            const chip = document.createElement('div');
-            chip.className = `allday-chip cat-${t.cat}${t.done ? ' done' : ''}`;
-            chip.draggable = true;
-            chip.innerHTML = `<span>${escapeHtml(t.title)}</span>`;
-            chip.addEventListener('click', () => openEditTaskModal(t.id));
-            chip.addEventListener('dragstart', (e) => {
-              dragTaskId = t.id;
-              e.dataTransfer.setData('text/plain', t.id);
-            });
-            chip.addEventListener('dragend', () => { dragTaskId = null; });
-            cell.appendChild(chip);
-          });
+          state.tasks
+            .filter(t => t.date === iso && t.start === null)
+            .sort((a, b) => (a.order || 0) - (b.order || 0))
+            .forEach(t => cell.appendChild(buildAllDayChip(t)));
           alldayRow.appendChild(cell);
         });
 
-        // Grade horária 05:00 - 00:00
         const grid = document.getElementById('calTimelineGrid');
         grid.innerHTML = '';
         grid.appendChild(buildHoursGutter());
         weekDates.forEach(d => grid.appendChild(buildTimelineLane(d, toISO(d))));
       }
 
-      /* ---- PAINEL DIREITO: TIMEBOX DO DIA (< Hoje >) ---- */
+      function buildAllDayChip(t) {
+        const chip = document.createElement('div');
+        chip.className = `allday-chip${t.done ? ' done' : ''}`;
+        applyColorVars(chip, getTaskColor(t));
+        chip.innerHTML = `<span>${escapeHtml(t.title)}</span>`;
+        chip.addEventListener('click', () => {
+          if (Date.now() < suppressClickUntil) return;
+          openEditTaskModal(t.id);
+        });
+        attachDragBehavior(chip, t, 'day');
+        return chip;
+      }
+
+      /* ---- PAINEL DIREITO: TIMEBOX ---- */
       function renderTimeboxPane() {
         const d = fromISO(focusDayIso);
-        const dayMins = sumDayMinutes(focusDayIso);
         document.getElementById('tbDayLabel').innerHTML = `
           <span>${DOW_FULL[d.getDay()]}</span>
           <span class="tb-day-badge">${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</span>
         `;
-        document.getElementById('tbTotalTime').textContent = formatDurClock(dayMins);
+        document.getElementById('tbTotalTime').textContent = formatDurClock(sumDayMinutes(focusDayIso));
 
-        // Tarefas do dia ainda sem horário (arrastáveis direto para a linha do tempo abaixo)
         const alldayWrap = document.getElementById('tbAllday');
         const unsched = state.tasks.filter(t => t.date === focusDayIso && t.start === null);
         alldayWrap.classList.toggle('empty', !unsched.length);
         alldayWrap.innerHTML = '';
-        unsched.forEach(t => {
-          const chip = document.createElement('div');
-          chip.className = `allday-chip cat-${t.cat}${t.done ? ' done' : ''}`;
-          chip.draggable = true;
-          chip.innerHTML = `<span>${escapeHtml(t.title)}</span>`;
-          chip.addEventListener('click', () => openEditTaskModal(t.id));
-          chip.addEventListener('dragstart', (e) => {
-            dragTaskId = t.id;
-            e.dataTransfer.setData('text/plain', t.id);
-          });
-          chip.addEventListener('dragend', () => { dragTaskId = null; });
-          alldayWrap.appendChild(chip);
-        });
+        unsched.forEach(t => alldayWrap.appendChild(buildAllDayChip(t)));
 
         const grid = document.getElementById('tbGrid');
         grid.innerHTML = '';
@@ -2904,118 +2991,112 @@
       }
 
       function buildHoursGutter() {
+        const hourPx = getHourPx();
         const gutter = document.createElement('div');
         gutter.className = 'hours-gutter';
         for (let h = 0; h <= TOTAL_HOURS; h++) {
           const lbl = document.createElement('div');
           lbl.className = 'hour-lbl';
-          lbl.style.top = (h * HOUR_PX) + 'px';
+          lbl.style.top = (h * hourPx) + 'px';
           if (h === 0) lbl.style.transform = 'translateY(2px)';
           if (h === TOTAL_HOURS) lbl.style.transform = 'translateY(-100%)';
-          const hh = (START_HOUR + h) % 24;
-          lbl.textContent = `${String(hh).padStart(2, '0')}:00`;
+          lbl.textContent = `${String((START_HOUR + h) % 24).padStart(2, '0')}:00`;
           gutter.appendChild(lbl);
         }
         return gutter;
       }
 
       function buildTimelineLane(dateObj, iso) {
+        const hourPx = getHourPx();
+        const snap = getSnapMin();
         const lane = document.createElement('div');
         lane.className = 'day-lane';
         lane.dataset.date = iso;
 
         const dow = dateObj.getDay();
         const isOffice = !!(state.settings.officeDates && state.settings.officeDates[iso]);
+        const sch = state.schedule;
 
-        // Faixas sutis de Sono e Trabalho
-        if (state.settings.showBands) {
-          addBand(lane, 5 * 60, 120, 'sleep');
-          addBand(lane, 23 * 60, 60, 'sleep');
+        // Faixas personalizáveis de Sono e Trabalho
+        if (state.settings.showBands && sch) {
+          const wakeMin = parseHHMM(sch.sleepWake);
+          const bedMin = parseHHMM(sch.sleepBed);
+          if (wakeMin !== null && wakeMin > START_HOUR * 60) {
+            addBand(lane, START_HOUR * 60, wakeMin - START_HOUR * 60, 'sleep');
+          }
+          if (bedMin !== null && bedMin < END_HOUR * 60) {
+            addBand(lane, bedMin, END_HOUR * 60 - bedMin, 'sleep');
+          }
+
           if (isOffice) {
-            addBand(lane, 8 * 60 + 10, 650, 'office');
-          } else if (dow >= 1 && dow <= 5) {
-            if (dow === 2) {
-              addBand(lane, 9 * 60, 60, 'work');
-              addBand(lane, 14 * 60, 330, 'work');
-            } else if (dow === 5) {
-              addBand(lane, 9 * 60, 516, 'work');
-            } else {
-              addBand(lane, 9 * 60, 576, 'work');
-            }
+            const o1 = parseHHMM(sch.officeBandStart || '08:10');
+            const o2 = parseHHMM(sch.officeBandEnd || '19:00');
+            if (o1 !== null && o2 !== null && o2 > o1) addBand(lane, o1, o2 - o1, 'office');
+          } else if (sch.workDays && sch.workDays[dow] && sch.workDays[dow].enabled) {
+            const wd = sch.workDays[dow];
+            const s1 = parseHHMM(wd.start1), e1 = parseHHMM(wd.end1);
+            if (s1 !== null && e1 !== null && e1 > s1) addBand(lane, s1, e1 - s1, 'work');
+            const s2 = parseHHMM(wd.start2), e2 = parseHHMM(wd.end2);
+            if (s2 !== null && e2 !== null && e2 > s2) addBand(lane, s2, e2 - s2, 'work');
           }
         }
 
-        // Linhas cheias (hora) e tracejadas (30m) + clique para criar bloco
+        // Linhas: hora cheia, meia hora e marcação sutil de 15 min
         for (let h = 0; h < TOTAL_HOURS; h++) {
           const hl = document.createElement('div');
           hl.className = 'hour-line';
-          hl.style.top = (h * HOUR_PX) + 'px';
+          hl.style.top = (h * hourPx) + 'px';
           lane.appendChild(hl);
 
           const half = document.createElement('div');
           half.className = 'half-line';
-          half.style.top = (h * HOUR_PX + HOUR_PX / 2) + 'px';
+          half.style.top = (h * hourPx + hourPx * 0.5) + 'px';
           lane.appendChild(half);
 
-          [0, 30].forEach(off => {
-            const slot = document.createElement('div');
-            slot.className = 'click-slot';
-            slot.style.top = (h * HOUR_PX + (off / 60) * HOUR_PX) + 'px';
-            slot.addEventListener('click', () => {
-              const startMin = (START_HOUR + h) * 60 + off;
-              if (selectedTaskId) {
-                const t = state.tasks.find(x => x.id === selectedTaskId);
-                if (t) {
-                  t.date = iso;
-                  t.start = startMin;
-                  selectedTaskId = null;
-                  saveState();
-                  renderAll();
-                  return;
-                }
-              }
-              openNewTaskModal(iso, startMin);
+          if (snap <= 15 && hourPx >= 56) {
+            [0.25, 0.75].forEach(frac => {
+              const q = document.createElement('div');
+              q.className = 'qtr-line';
+              q.style.top = (h * hourPx + hourPx * frac) + 'px';
+              lane.appendChild(q);
             });
-            lane.appendChild(slot);
-          });
+          }
         }
 
-        // Linhas sutis de corte (18:45 expediente e 22:30 sono)
-        if (dow >= 1 && dow <= 5) {
-          const g1 = document.createElement('div');
-          g1.className = 'guard-line';
-          g1.style.top = ((18.75 - START_HOUR) * HOUR_PX) + 'px';
-          lane.appendChild(g1);
+        // Linhas de corte personalizáveis
+        if (sch) {
+          if (sch.guardWorkOn && sch.workDays && sch.workDays[dow] && sch.workDays[dow].enabled) {
+            const gw = parseHHMM(sch.guardWorkTime);
+            if (gw !== null && gw >= START_HOUR * 60 && gw <= END_HOUR * 60) {
+              const g = document.createElement('div');
+              g.className = 'guard-line';
+              g.style.top = (((gw - START_HOUR * 60) / 60) * hourPx) + 'px';
+              lane.appendChild(g);
+            }
+          }
+          if (sch.guardSleepOn) {
+            const gs = parseHHMM(sch.guardSleepTime);
+            if (gs !== null && gs >= START_HOUR * 60 && gs <= END_HOUR * 60) {
+              const g = document.createElement('div');
+              g.className = 'guard-line';
+              g.style.top = (((gs - START_HOUR * 60) / 60) * hourPx) + 'px';
+              lane.appendChild(g);
+            }
+          }
         }
-        const g2 = document.createElement('div');
-        g2.className = 'guard-line';
-        g2.style.top = ((22.5 - START_HOUR) * HOUR_PX) + 'px';
-        lane.appendChild(g2);
 
-        // Drag & drop na linha do tempo
-        lane.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          lane.classList.add('drag-over');
-        });
-        lane.addEventListener('dragleave', () => lane.classList.remove('drag-over'));
-        lane.addEventListener('drop', (e) => {
-          e.preventDefault();
-          lane.classList.remove('drag-over');
-          const id = dragTaskId || e.dataTransfer.getData('text/plain');
-          const t = state.tasks.find(x => x.id === id);
-          if (!t) return;
+        // Clique em espaço vazio da grade: calcula posição exata em passos de 15 min (ex.: 13:45!)
+        lane.addEventListener('click', (e) => {
+          if (Date.now() < suppressClickUntil) return;
+          if (e.target.closest('.time-block')) return;
           const rect = lane.getBoundingClientRect();
-          const y = Math.max(0, e.clientY - rect.top);
-          const relMin = Math.min((TOTAL_HOURS * 60) - 30, Math.round((y / HOUR_PX) * 2) * 30);
-          t.date = iso;
-          t.start = START_HOUR * 60 + relMin;
-          dragTaskId = null;
-          saveState();
-          renderAll();
-          showToast(`${formatHHMM(t.start)}`);
+          const relY = Math.max(0, e.clientY - rect.top);
+          const relMin = Math.floor(((relY / hourPx) * 60) / snap) * snap;
+          const startMin = Math.min(END_HOUR * 60 - snap, START_HOUR * 60 + relMin);
+          openNewTaskModal(iso, startMin);
         });
 
-        // Blocos agendados
+        // Renderiza blocos agendados
         const timed = state.tasks
           .filter(t => t.date === iso && t.start !== null)
           .sort((a, b) => a.start - b.start || b.dur - a.dur);
@@ -3025,11 +3106,11 @@
         timed.forEach((t, i) => {
           const info = layout[i];
           const el = document.createElement('div');
-          el.className = `time-block cat-${t.cat}${t.done ? ' done' : ''}${isEssential(t) ? ' is-essential' : ''}`;
-          el.draggable = true;
+          el.className = `time-block${t.done ? ' done' : ''}${isEssential(t) ? ' is-essential' : ''}`;
+          applyColorVars(el, getTaskColor(t));
 
-          const topPx = ((t.start - START_HOUR * 60) / 60) * HOUR_PX + 1;
-          const heightPx = Math.max(23, (t.dur / 60) * HOUR_PX - 2);
+          const topPx = ((t.start - START_HOUR * 60) / 60) * hourPx + 1;
+          const heightPx = Math.max(18, (t.dur / 60) * hourPx - 2);
           el.style.top = topPx + 'px';
           el.style.height = heightPx + 'px';
 
@@ -3040,14 +3121,15 @@
           }
 
           el.innerHTML = `
+            ${t.dur >= 45 ? '<div class="resize-handle-top" title="Ajustar início"></div>' : ''}
             <div class="tb-row">
               <button class="chk ${t.done ? 'checked' : ''}">${CHECK_SVG}</button>
               <div class="tb-content">
                 <div class="tb-title">${escapeHtml(t.title)}</div>
-                ${t.dur >= 60 ? `<div class="tb-time">${formatHHMM(t.start)} – ${formatHHMM(t.start + t.dur)}</div>` : ''}
+                ${t.dur >= 45 ? `<div class="tb-time">${formatHHMM(t.start)} – ${formatHHMM(t.start + t.dur)}</div>` : ''}
               </div>
             </div>
-            <div class="resize-handle"></div>
+            <div class="resize-handle-bottom" title="Ajustar término"></div>
           `;
 
           el.querySelector('.chk').addEventListener('click', (e) => {
@@ -3058,38 +3140,21 @@
           });
 
           el.addEventListener('click', (e) => {
+            if (Date.now() < suppressClickUntil) return;
             e.stopPropagation();
             openEditTaskModal(t.id);
           });
 
-          el.addEventListener('dragstart', (e) => {
-            dragTaskId = t.id;
-            e.dataTransfer.setData('text/plain', t.id);
-          });
-          el.addEventListener('dragend', () => { dragTaskId = null; });
+          // Arrastar bloco (custom pointer — zero seleção, snap 15m!)
+          attachDragBehavior(el, t, 'timeline');
 
-          // Redimensionar (mouse, dedo e Apple Pencil)
-          const handle = el.querySelector('.resize-handle');
-          handle.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            const startY = e.clientY;
-            const origDur = t.dur;
-            const onMove = (ev) => {
-              const delta = Math.round(((ev.clientY - startY) / HOUR_PX) * 2) * 30;
-              const maxDur = END_HOUR * 60 - t.start;
-              t.dur = Math.max(30, Math.min(maxDur, origDur + delta));
-              el.style.height = Math.max(23, (t.dur / 60) * HOUR_PX - 2) + 'px';
-            };
-            const onUp = () => {
-              window.removeEventListener('pointermove', onMove);
-              window.removeEventListener('pointerup', onUp);
-              saveState();
-              renderAll();
-            };
-            window.addEventListener('pointermove', onMove);
-            window.addEventListener('pointerup', onUp);
-          });
+          // Resize borda inferior (15m)
+          const hBot = el.querySelector('.resize-handle-bottom');
+          hBot.addEventListener('pointerdown', (e) => startResize(e, t, el, 'bottom'));
+
+          // Resize borda superior (15m — permite puxar início p/ 13:45!)
+          const hTop = el.querySelector('.resize-handle-top');
+          if (hTop) hTop.addEventListener('pointerdown', (e) => startResize(e, t, el, 'top'));
 
           lane.appendChild(el);
         });
@@ -3097,11 +3162,56 @@
         return lane;
       }
 
+      function startResize(e, task, el, edge) {
+        e.stopPropagation();
+        e.preventDefault();
+        document.body.classList.add('is-resizing');
+        const hourPx = getHourPx();
+        const snap = getSnapMin();
+        const startY = e.clientY;
+        const origStart = task.start;
+        const origDur = task.dur;
+        const origEnd = origStart + origDur;
+        const timeEl = el.querySelector('.tb-time');
+
+        const onMove = (ev) => {
+          ev.preventDefault();
+          const deltaMin = Math.round((((ev.clientY - startY) / hourPx) * 60) / snap) * snap;
+          if (edge === 'bottom') {
+            const nextDur = Math.max(snap, Math.min(END_HOUR * 60 - origStart, origDur + deltaMin));
+            task.dur = nextDur;
+            el.style.height = Math.max(18, (nextDur / 60) * hourPx - 2) + 'px';
+          } else {
+            const nextStart = Math.max(START_HOUR * 60, Math.min(origEnd - snap, origStart + deltaMin));
+            task.start = nextStart;
+            task.dur = origEnd - nextStart;
+            el.style.top = (((task.start - START_HOUR * 60) / 60) * hourPx + 1) + 'px';
+            el.style.height = Math.max(18, (task.dur / 60) * hourPx - 2) + 'px';
+          }
+          if (timeEl) timeEl.textContent = `${formatHHMM(task.start)} – ${formatHHMM(task.start + task.dur)}`;
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove, { passive: false });
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          document.body.classList.remove('is-resizing');
+          suppressClickUntil = Date.now() + 260;
+          saveState();
+          renderAll();
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      }
+
       function addBand(lane, startMin, durMin, cls) {
+        const hourPx = getHourPx();
         const b = document.createElement('div');
         b.className = `bg-band ${cls}`;
-        b.style.top = ((startMin - START_HOUR * 60) / 60) * HOUR_PX + 'px';
-        b.style.height = (durMin / 60) * HOUR_PX + 'px';
+        b.style.top = (((startMin - START_HOUR * 60) / 60) * hourPx) + 'px';
+        b.style.height = ((durMin / 60) * hourPx) + 'px';
         lane.appendChild(b);
       }
 
@@ -3123,13 +3233,11 @@
         return out;
       }
 
-      /* ---- VISÃO 3: PROJETOS (VINCULADOS ÀS TASKS) + TERAPIA ---- */
+      /* ---- VISÃO 3: PROJETOS & TERAPIA ---- */
       function renderProjectsView() {
         const container = document.getElementById('projectsContent');
         document.getElementById('btnNewProject').style.display = projectsSub === 'projects' ? 'inline-flex' : 'none';
-        document.querySelectorAll('#viewProjects [data-sub]').forEach(b => {
-          b.classList.toggle('active', b.dataset.sub === projectsSub);
-        });
+        document.querySelectorAll('#viewProjects [data-sub]').forEach(b => b.classList.toggle('active', b.dataset.sub === projectsSub));
 
         if (projectsSub === 'therapy') {
           container.innerHTML = `
@@ -3150,10 +3258,7 @@
           `;
           const ta = container.querySelector('#therapyNotes');
           ta.value = state.therapyNotes || '';
-          ta.addEventListener('input', () => {
-            state.therapyNotes = ta.value;
-            saveState();
-          });
+          ta.addEventListener('input', () => { state.therapyNotes = ta.value; saveState(); });
           const addTopic = () => {
             const inp = container.querySelector('#therapyQuick');
             if (!inp.value.trim()) return;
@@ -3163,13 +3268,10 @@
             saveState();
           };
           container.querySelector('#btnAddTherapyTopic').addEventListener('click', addTopic);
-          container.querySelector('#therapyQuick').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') addTopic();
-          });
+          container.querySelector('#therapyQuick').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTopic(); });
           return;
         }
 
-        // Sub-aba Projetos & Ideias (com vínculo vivo de tasks)
         container.innerHTML = `<div class="projects-grid" id="projectsGrid"></div>`;
         const grid = container.querySelector('#projectsGrid');
 
@@ -3178,17 +3280,21 @@
           const doneCount = linked.filter(t => t.done).length;
           const totalMin = linked.reduce((a, b) => a + (b.dur || 30), 0);
           const pct = linked.length ? Math.round((doneCount / linked.length) * 100) : 0;
+          const pColor = proj.color || getCategory(proj.cat).color;
 
           const card = document.createElement('div');
           card.className = 'proj-card';
           card.innerHTML = `
             <div class="proj-head">
               <div class="proj-title-wrap">
-                <span class="dot dot-${proj.cat}" style="width:9px;height:9px;"></span>
+                <span class="dot" style="width:9px;height:9px;background:${pColor};"></span>
                 <div class="proj-title">${escapeHtml(proj.name)}</div>
               </div>
-              <div style="display:flex;align-items:center;gap:4px;">
-                ${proj.tag ? `<span class="proj-tag cat-${proj.cat}">${escapeHtml(proj.tag)}</span>` : ''}
+              <div style="display:flex;align-items:center;gap:3px;">
+                ${proj.tag ? `<span class="proj-tag" data-proj-tag>${escapeHtml(proj.tag)}</span>` : ''}
+                <button class="icon-btn" data-edit-proj style="width:24px;height:24px;" title="Editar projeto">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                </button>
                 <button class="icon-btn" data-del-proj style="width:24px;height:24px;" title="Remover projeto">
                   <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
                 </button>
@@ -3196,7 +3302,7 @@
             </div>
             ${proj.note ? `<div class="proj-note">${escapeHtml(proj.note)}</div>` : ''}
             <div class="proj-progress-row">
-              <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${pColor};"></div></div>
               <span>${doneCount}/${linked.length}</span>
               <span class="time-pill">${formatDurClock(totalMin)}</span>
             </div>
@@ -3207,8 +3313,12 @@
             </form>
           `;
 
+          const tagEl = card.querySelector('[data-proj-tag]');
+          if (tagEl) applyColorVars(tagEl, pColor);
+
+          card.querySelector('[data-edit-proj]').addEventListener('click', () => openProjectModal(proj.id));
           card.querySelector('[data-del-proj]').addEventListener('click', () => {
-            if (!confirm(`Remover o projeto "${proj.name}"? (As tarefas continuam salvas.)`)) return;
+            if (!confirm(`Remover o projeto "${proj.name}"?`)) return;
             state.projects = state.projects.filter(p => p.id !== proj.id);
             state.tasks.forEach(t => { if (t.projectId === proj.id) t.projectId = null; });
             saveState();
@@ -3224,7 +3334,8 @@
                 ? 'Brain Dump'
                 : `${DOW_SHORT[fromISO(t.date).getDay()]} ${fromISO(t.date).getDate()}` + (t.start !== null ? ` · ${formatHHMM(t.start)}` : '');
               const row = document.createElement('div');
-              row.className = `proj-task-row cat-${t.cat}${t.done ? ' done' : ''}`;
+              row.className = `proj-task-row${t.done ? ' done' : ''}`;
+              applyColorVars(row, pColor);
               row.innerHTML = `
                 <button class="chk ${t.done ? 'checked' : ''}" style="width:14px;height:14px;min-width:14px;">${CHECK_SVG}</button>
                 <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">${escapeHtml(t.title)}</span>
@@ -3247,17 +3358,9 @@
             const inp = form.querySelector('input');
             if (!inp.value.trim()) return;
             state.tasks.unshift({
-              id: uid(),
-              title: inp.value.trim(),
-              cat: proj.cat,
-              dur: 60,
-              date: null,
-              start: null,
-              done: false,
-              essential: false,
-              projectId: proj.id,
-              subtasks: [],
-              notes: ''
+              id: uid(), title: inp.value.trim(), cat: proj.cat, dur: 60,
+              date: null, start: null, done: false, essential: false,
+              projectId: proj.id, subtasks: [], notes: '', order: -Date.now()
             });
             inp.value = '';
             saveState();
@@ -3270,9 +3373,305 @@
       }
 
       /* ========================================
-         MODAIS (TAREFA, PROJETO, PRESENCIAL, SYNC)
+         MODAL: PERSONALIZAR (4 ABAS)
+         ======================================== */
+      function openSettingsModal(tabName = 'categories') {
+        settingsTab = tabName;
+        document.getElementById('settingsModal').classList.add('open');
+        renderSettingsModal();
+      }
+
+      function renderSettingsModal() {
+        document.querySelectorAll('#settingsTabs .mtab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.cfgtab === settingsTab);
+        });
+        const body = document.getElementById('settingsBody');
+        body.innerHTML = '';
+
+        if (settingsTab === 'categories') {
+          state.categories.forEach((cat) => {
+            const card = document.createElement('div');
+            card.className = 'cfg-card';
+            card.innerHTML = `
+              <div class="cfg-row">
+                <input type="color" class="color-input" value="${cat.color}" />
+                <input type="text" class="text-input" value="${escapeHtml(cat.name)}" placeholder="Nome da categoria" />
+                <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted);white-space:nowrap;">
+                  <input type="checkbox" data-ess ${cat.isEssentialDefault ? 'checked' : ''} style="accent-color:var(--accent);" />
+                  Mínima
+                </label>
+                <button class="icon-btn" data-del style="color:var(--danger);" title="Excluir categoria">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+                </button>
+              </div>
+              <div class="swatches">
+                ${PALETTE_SWATCHES.map(hex => `<button type="button" class="swatch" data-hex="${hex}" style="background:${hex};"></button>`).join('')}
+              </div>
+            `;
+
+            const colorInp = card.querySelector('.color-input');
+            const nameInp = card.querySelector('.text-input');
+            colorInp.addEventListener('input', () => { cat.color = colorInp.value; saveState(); renderAll(); });
+            nameInp.addEventListener('input', () => { cat.name = nameInp.value.trim() || 'Categoria'; saveState(); renderAll(); });
+            card.querySelector('[data-ess]').addEventListener('change', (e) => { cat.isEssentialDefault = e.target.checked; saveState(); renderAll(); });
+            card.querySelectorAll('.swatch').forEach(sw => {
+              sw.addEventListener('click', () => {
+                cat.color = sw.dataset.hex;
+                colorInp.value = sw.dataset.hex;
+                saveState();
+                renderAll();
+              });
+            });
+            card.querySelector('[data-del]').addEventListener('click', () => {
+              if (state.categories.length <= 1) return showToast('Mantenha ao menos 1 categoria.');
+              if (!confirm(`Excluir a categoria "${cat.name}"?`)) return;
+              state.categories = state.categories.filter(c => c.id !== cat.id);
+              const fallback = state.categories[0].id;
+              state.tasks.forEach(t => { if (t.cat === cat.id) t.cat = fallback; });
+              state.projects.forEach(p => { if (p.cat === cat.id) p.cat = fallback; });
+              state.baseTemplate.forEach(b => { if (b.cat === cat.id) b.cat = fallback; });
+              saveState();
+              renderAll();
+              renderSettingsModal();
+            });
+            body.appendChild(card);
+          });
+
+          const addBtn = document.createElement('button');
+          addBtn.className = 'btn btn-soft';
+          addBtn.textContent = '+ Nova categoria';
+          addBtn.addEventListener('click', () => {
+            const color = PALETTE_SWATCHES[state.categories.length % PALETTE_SWATCHES.length];
+            state.categories.push({ id: uid('cat'), name: 'Nova categoria', color, isEssentialDefault: false });
+            saveState();
+            renderAll();
+            renderSettingsModal();
+          });
+          body.appendChild(addBtn);
+          return;
+        }
+
+        if (settingsTab === 'schedule') {
+          const sch = state.schedule;
+          // Sono e linhas de corte
+          const topCard = document.createElement('div');
+          topCard.className = 'cfg-card';
+          topCard.innerHTML = `
+            <div style="font-size:12px;font-weight:700;color:var(--text-primary);">Sono & Linhas de Corte</div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Acordar (fim da faixa sono)</label>
+                <input type="time" id="cfgWake" class="text-input" value="${sch.sleepWake}" />
+              </div>
+              <div class="field">
+                <label>Dormir (início da faixa sono)</label>
+                <input type="time" id="cfgBed" class="text-input" value="${sch.sleepBed}" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label style="display:flex;align-items:center;gap:5px;">
+                  <input type="checkbox" id="cfgGuardWorkOn" ${sch.guardWorkOn ? 'checked' : ''} style="accent-color:var(--accent);" />
+                  Corte expediente
+                </label>
+                <input type="time" id="cfgGuardWork" class="text-input" value="${sch.guardWorkTime}" />
+              </div>
+              <div class="field">
+                <label style="display:flex;align-items:center;gap:5px;">
+                  <input type="checkbox" id="cfgGuardSleepOn" ${sch.guardSleepOn ? 'checked' : ''} style="accent-color:var(--accent);" />
+                  Alarme desacelerar
+                </label>
+                <input type="time" id="cfgGuardSleep" class="text-input" value="${sch.guardSleepTime}" />
+              </div>
+            </div>
+          `;
+          body.appendChild(topCard);
+
+          topCard.querySelector('#cfgWake').addEventListener('change', (e) => { sch.sleepWake = e.target.value; saveState(); renderAll(); });
+          topCard.querySelector('#cfgBed').addEventListener('change', (e) => { sch.sleepBed = e.target.value; saveState(); renderAll(); });
+          topCard.querySelector('#cfgGuardWorkOn').addEventListener('change', (e) => { sch.guardWorkOn = e.target.checked; saveState(); renderAll(); });
+          topCard.querySelector('#cfgGuardWork').addEventListener('change', (e) => { sch.guardWorkTime = e.target.value; saveState(); renderAll(); });
+          topCard.querySelector('#cfgGuardSleepOn').addEventListener('change', (e) => { sch.guardSleepOn = e.target.checked; saveState(); renderAll(); });
+          topCard.querySelector('#cfgGuardSleep').addEventListener('change', (e) => { sch.guardSleepTime = e.target.value; saveState(); renderAll(); });
+
+          // Faixas de Trabalho por dia
+          const workCard = document.createElement('div');
+          workCard.className = 'cfg-card';
+          workCard.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--text-primary);">Faixas de Trabalho (bloco 2 opcional p/ pausas como desenho)</div>`;
+          const dayOrder = [1, 2, 3, 4, 5, 6, 0];
+          dayOrder.forEach(dow => {
+            const wd = sch.workDays[dow] || (sch.workDays[dow] = { enabled: false, start1: '09:00', end1: '18:00', start2: '', end2: '' });
+            const row = document.createElement('div');
+            row.className = 'work-day-row';
+            row.innerHTML = `
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" ${wd.enabled ? 'checked' : ''} style="accent-color:var(--accent);" />
+                ${DOW_SHORT[dow]}
+              </label>
+              <div class="work-seg">
+                <input type="time" class="time-input" data-f="start1" value="${wd.start1 || ''}" />
+                <span>–</span>
+                <input type="time" class="time-input" data-f="end1" value="${wd.end1 || ''}" />
+              </div>
+              <div class="work-seg">
+                <input type="time" class="time-input" data-f="start2" value="${wd.start2 || ''}" placeholder="--:--" />
+                <span>–</span>
+                <input type="time" class="time-input" data-f="end2" value="${wd.end2 || ''}" placeholder="--:--" />
+              </div>
+            `;
+            row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+              wd.enabled = e.target.checked;
+              saveState();
+              renderAll();
+            });
+            row.querySelectorAll('.time-input').forEach(inp => {
+              inp.addEventListener('change', () => {
+                wd[inp.dataset.f] = inp.value;
+                saveState();
+                renderAll();
+              });
+            });
+            workCard.appendChild(row);
+          });
+          body.appendChild(workCard);
+          return;
+        }
+
+        if (settingsTab === 'base') {
+          const actions = document.createElement('div');
+          actions.className = 'cfg-row';
+          actions.style.justifyContent = 'space-between';
+          actions.innerHTML = `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="cfgSaveCurrentAsBase">Salvar semana atual como Base</button>
+              <button class="btn btn-soft" id="cfgAddBaseItem">+ Bloco na Base</button>
+            </div>
+            <button class="btn btn-outline" id="cfgResetBase">Restaurar padrão</button>
+          `;
+          body.appendChild(actions);
+
+          actions.querySelector('#cfgSaveCurrentAsBase').addEventListener('click', () => {
+            saveCurrentWeekAsBase();
+            renderSettingsModal();
+          });
+          actions.querySelector('#cfgAddBaseItem').addEventListener('click', () => {
+            state.baseTemplate.push({
+              id: uid('bt'), dow: 1, start: 8 * 60, dur: 60, title: 'Novo bloco',
+              cat: state.categories[0].id, essential: false, projectId: null, notes: ''
+            });
+            saveState();
+            renderSettingsModal();
+          });
+          actions.querySelector('#cfgResetBase').addEventListener('click', () => {
+            if (!confirm('Restaurar os blocos originais da Semana Base?')) return;
+            state.baseTemplate = defaultBaseTemplate();
+            saveState();
+            renderSettingsModal();
+            showToast('Semana Base padrão restaurada');
+          });
+
+          const listWrap = document.createElement('div');
+          listWrap.style.display = 'flex';
+          listWrap.style.flexDirection = 'column';
+          listWrap.style.gap = '6px';
+
+          const sorted = state.baseTemplate.slice().sort((a, b) => {
+            const da = a.dow === 0 ? 7 : a.dow;
+            const db = b.dow === 0 ? 7 : b.dow;
+            return da - db || (a.start || 0) - (b.start || 0);
+          });
+
+          const catOpts = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+          sorted.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'base-item-row';
+            row.innerHTML = `
+              <select class="select-xs" data-f="dow">
+                ${[1,2,3,4,5,6,0].map(d => `<option value="${d}" ${item.dow === d ? 'selected' : ''}>${DOW_SHORT[d]}</option>`).join('')}
+              </select>
+              <input type="time" class="time-input" style="width:100%;" data-f="start" value="${item.start !== null ? formatHHMM(item.start) : ''}" />
+              <select class="select-xs" data-f="dur">
+                ${[15,30,45,60,75,90,120,150,180].map(m => `<option value="${m}" ${item.dur === m ? 'selected' : ''}>${formatDurClock(m)}</option>`).join('')}
+              </select>
+              <input type="text" class="text-input" style="height:26px;font-size:12px;" data-f="title" value="${escapeHtml(item.title)}" />
+              <select class="select-xs" data-f="cat">${catOpts}</select>
+              <button class="icon-btn" data-del style="width:26px;height:26px;color:var(--danger);">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+              </button>
+            `;
+            row.querySelector('[data-f="cat"]').value = item.cat;
+            row.querySelector('[data-f="dow"]').addEventListener('change', (e) => { item.dow = Number(e.target.value); saveState(); });
+            row.querySelector('[data-f="start"]').addEventListener('change', (e) => { item.start = parseHHMM(e.target.value); saveState(); });
+            row.querySelector('[data-f="dur"]').addEventListener('change', (e) => { item.dur = Number(e.target.value); saveState(); });
+            row.querySelector('[data-f="title"]').addEventListener('input', (e) => { item.title = e.target.value; saveState(); });
+            row.querySelector('[data-f="cat"]').addEventListener('change', (e) => { item.cat = e.target.value; saveState(); });
+            row.querySelector('[data-del]').addEventListener('click', () => {
+              state.baseTemplate = state.baseTemplate.filter(x => x.id !== item.id);
+              saveState();
+              renderSettingsModal();
+            });
+            listWrap.appendChild(row);
+          });
+          body.appendChild(listWrap);
+          return;
+        }
+
+        if (settingsTab === 'grid') {
+          const card = document.createElement('div');
+          card.className = 'cfg-card';
+          card.innerHTML = `
+            <div class="grid-2">
+              <div class="field">
+                <label>Precisão ao arrastar na grade</label>
+                <select id="cfgSnap" class="text-input">
+                  <option value="15" ${state.settings.snapMinutes === 15 ? 'selected' : ''}>15 min (ex.: 13:45)</option>
+                  <option value="30" ${state.settings.snapMinutes === 30 ? 'selected' : ''}>30 min (ex.: 13:30)</option>
+                  <option value="5" ${state.settings.snapMinutes === 5 ? 'selected' : ''}>5 min (livre)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Altura das horas na grade</label>
+                <select id="cfgHourH" class="text-input">
+                  <option value="52" ${state.settings.hourHeight === 52 ? 'selected' : ''}>Compacta</option>
+                  <option value="64" ${state.settings.hourHeight === 64 ? 'selected' : ''}>Confortável (padrão)</option>
+                  <option value="80" ${state.settings.hourHeight === 80 ? 'selected' : ''}>Ampla (fácil p/ 15m)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Início da semana</label>
+                <select id="cfgWeekStart" class="text-input">
+                  <option value="mon" ${state.settings.weekStartsOnMonday ? 'selected' : ''}>Segunda-feira</option>
+                  <option value="sun" ${!state.settings.weekStartsOnMonday ? 'selected' : ''}>Domingo</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Faixas de fundo</label>
+                <label class="toggle-row" style="height:31px;padding:0 9px;">
+                  <span style="font-size:12px;">Mostrar Sono & Trabalho</span>
+                  <input type="checkbox" id="cfgShowBands" ${state.settings.showBands ? 'checked' : ''} style="accent-color:var(--accent);" />
+                </label>
+              </div>
+            </div>
+          `;
+          card.querySelector('#cfgSnap').addEventListener('change', (e) => { state.settings.snapMinutes = Number(e.target.value); saveState(); renderAll(); });
+          card.querySelector('#cfgHourH').addEventListener('change', (e) => { state.settings.hourHeight = Number(e.target.value); saveState(); renderAll(); });
+          card.querySelector('#cfgWeekStart').addEventListener('change', (e) => { state.settings.weekStartsOnMonday = e.target.value === 'mon'; saveState(); renderAll(); });
+          card.querySelector('#cfgShowBands').addEventListener('change', (e) => { state.settings.showBands = e.target.checked; saveState(); renderAll(); });
+          body.appendChild(card);
+        }
+      }
+
+      /* ========================================
+         MODAIS: TAREFA & PROJETO
          ======================================== */
       function populateTaskModalSelects(selectedDateIso) {
+        document.getElementById('mCat').innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        document.getElementById('mProj').innerHTML = `<option value="">Nenhum</option>` +
+          state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+
         const daySel = document.getElementById('mDay');
         const weekDates = getVisibleWeekDates();
         daySel.innerHTML = `<option value="">Brain Dump (sem dia)</option>`;
@@ -3297,17 +3696,13 @@
         const startSel = document.getElementById('mStart');
         if (!startSel.options.length) {
           startSel.innerHTML = `<option value="">Sem horário</option>`;
-          for (let m = START_HOUR * 60; m < END_HOUR * 60; m += 30) {
+          for (let m = START_HOUR * 60; m < END_HOUR * 60; m += 15) {
             const opt = document.createElement('option');
             opt.value = String(m);
             opt.textContent = formatHHMM(m);
             startSel.appendChild(opt);
           }
         }
-
-        const projSel = document.getElementById('mProj');
-        projSel.innerHTML = `<option value="">Nenhum</option>` +
-          state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
       }
 
       function renderModalSubtasks() {
@@ -3321,14 +3716,8 @@
             <span style="flex:1;${s.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">${escapeHtml(s.text)}</span>
             <button type="button" style="color:var(--text-faint);padding:0 4px;">×</button>
           `;
-          row.querySelector('.chk').addEventListener('click', () => {
-            s.done = !s.done;
-            renderModalSubtasks();
-          });
-          row.querySelectorAll('button')[1].addEventListener('click', () => {
-            tempSubtasks.splice(idx, 1);
-            renderModalSubtasks();
-          });
+          row.querySelector('.chk').addEventListener('click', () => { s.done = !s.done; renderModalSubtasks(); });
+          row.querySelectorAll('button')[1].addEventListener('click', () => { tempSubtasks.splice(idx, 1); renderModalSubtasks(); });
           wrap.appendChild(row);
         });
       }
@@ -3338,8 +3727,9 @@
         populateTaskModalSelects(dateIso);
         document.getElementById('taskModalTitle').textContent = 'Nova Tarefa';
         document.getElementById('mTitle').value = '';
-        document.getElementById('mCat').value = 'pessoal';
+        document.getElementById('mCat').value = state.categories[0].id;
         document.getElementById('mProj').value = '';
+        if (startMin !== null) ensureStartOption(startMin);
         document.getElementById('mStart').value = startMin !== null ? String(startMin) : '';
         document.getElementById('mDur').value = '60';
         document.getElementById('mEssential').checked = false;
@@ -3359,8 +3749,9 @@
         populateTaskModalSelects(t.date);
         document.getElementById('taskModalTitle').textContent = 'Editar Tarefa';
         document.getElementById('mTitle').value = t.title;
-        document.getElementById('mCat').value = t.cat;
+        document.getElementById('mCat').value = getCategory(t.cat).id;
         document.getElementById('mProj').value = t.projectId || '';
+        if (t.start !== null) ensureStartOption(t.start);
         document.getElementById('mStart').value = t.start !== null ? String(t.start) : '';
         const durSel = document.getElementById('mDur');
         if (!Array.from(durSel.options).some(o => Number(o.value) === t.dur)) {
@@ -3379,9 +3770,41 @@
         document.getElementById('taskModal').classList.add('open');
       }
 
+      function ensureStartOption(mins) {
+        const sel = document.getElementById('mStart');
+        if (!Array.from(sel.options).some(o => o.value === String(mins))) {
+          const opt = document.createElement('option');
+          opt.value = String(mins);
+          opt.textContent = formatHHMM(mins);
+          sel.appendChild(opt);
+        }
+      }
+
       function closeTaskModal() {
         document.getElementById('taskModal').classList.remove('open');
         editingTaskId = null;
+      }
+
+      function openProjectModal(projId = null) {
+        editingProjId = projId;
+        const proj = projId ? getProject(projId) : null;
+        document.getElementById('projModalTitle').textContent = proj ? 'Editar Projeto' : 'Novo Projeto';
+        document.getElementById('pCat').innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        document.getElementById('pName').value = proj ? proj.name : '';
+        document.getElementById('pCat').value = proj ? getCategory(proj.cat).id : state.categories[0].id;
+        document.getElementById('pTag').value = proj ? (proj.tag || '') : '';
+        document.getElementById('pNote').value = proj ? (proj.note || '') : '';
+        const initColor = proj ? (proj.color || getCategory(proj.cat).color) : getCategory(state.categories[0].id).color;
+        document.getElementById('pColor').value = initColor;
+
+        const swWrap = document.getElementById('projSwatches');
+        swWrap.innerHTML = PALETTE_SWATCHES.map(hex => `<button type="button" class="swatch" data-hex="${hex}" style="background:${hex};"></button>`).join('');
+        swWrap.querySelectorAll('.swatch').forEach(sw => {
+          sw.addEventListener('click', () => { document.getElementById('pColor').value = sw.dataset.hex; });
+        });
+
+        document.getElementById('projModal').classList.add('open');
+        setTimeout(() => document.getElementById('pName').focus(), 40);
       }
 
       /* Ações de Rotina */
@@ -3389,30 +3812,52 @@
         const weekDates = getVisibleWeekDates();
         const weekSet = new Set(weekDates.map(toISO));
         const hasFixed = state.tasks.some(t => t.date && weekSet.has(t.date) && t.fixed);
-        if (hasFixed && !confirm('Recarregar a Semana Base nos horários desta semana?')) return;
+        if (hasFixed && !confirm('Aplicar sua Semana Base nesta semana?')) return;
         state.tasks = state.tasks.filter(t => !(t.date && weekSet.has(t.date) && t.fixed));
-        state.tasks.push(...buildBaseWeekTasks(weekDates));
+        state.tasks.push(...instantiateBaseWeek(weekDates, state.baseTemplate));
         saveState();
         renderAll();
         showToast('Semana Base aplicada');
       }
 
+      function saveCurrentWeekAsBase() {
+        const weekDates = getVisibleWeekDates();
+        const weekSet = new Set(weekDates.map(toISO));
+        const weekTasks = state.tasks.filter(t => t.date && weekSet.has(t.date));
+        if (!weekTasks.length) return showToast('Esta semana está vazia.');
+        if (!confirm(`Substituir o modelo de Semana Base pelos ${weekTasks.length} blocos desta semana?`)) return;
+        state.baseTemplate = weekTasks.map(t => ({
+          id: uid('bt'),
+          dow: fromISO(t.date).getDay(),
+          start: t.start,
+          dur: t.dur,
+          title: t.title,
+          cat: t.cat,
+          essential: !!t.essential,
+          projectId: t.projectId || null,
+          notes: t.notes || ''
+        }));
+        saveState();
+        showToast(`Semana Base atualizada (${weekTasks.length} blocos)`);
+      }
+
       function applyOfficeDay(iso) {
         if (!state.settings.officeDates) state.settings.officeDates = {};
         state.settings.officeDates[iso] = true;
-        // Remove blocos fixos do dia e aplica logística presencial
         state.tasks = state.tasks.filter(t => !(t.date === iso && t.fixed));
+        const essId = (state.categories.find(c => c.isEssentialDefault) || state.categories[0]).id;
+        const wrkId = (state.categories.find(c => c.isWorkCat) || state.categories[state.categories.length - 1]).id;
         const add = (h, m, dur, title, cat) => {
           state.tasks.push({
             id: uid(), title, cat, dur, date: iso, start: h * 60 + m,
-            done: false, essential: true, projectId: null, subtasks: [], notes: '', fixed: true
+            done: false, essential: true, projectId: null, subtasks: [], notes: '', fixed: true, order: h * 60 + m
           });
         };
-        add(7, 30, 30, 'Passeio Zuka + Luan', 'essencial');
-        add(8, 0, 60, 'Ônibus 8h10 (Term. Bandeira)', 'trabalho');
-        add(9, 0, 480, 'Trabalho Presencial', 'trabalho');
-        add(17, 0, 120, 'Volta trânsito (~19h)', 'trabalho');
-        add(19, 30, 30, 'Passeio Zuka noite', 'essencial');
+        add(7, 30, 30, 'Passeio Zuka + Luan', essId);
+        add(8, 0, 60, 'Ônibus 8h10 (Term. Bandeira)', wrkId);
+        add(9, 0, 480, 'Trabalho Presencial', wrkId);
+        add(17, 0, 120, 'Volta trânsito (~19h)', wrkId);
+        add(19, 30, 30, 'Passeio Zuka noite', essId);
         saveState();
         renderAll();
         showToast('Dia Presencial aplicado');
@@ -3421,7 +3866,7 @@
       function rolloverPending() {
         let count = 0;
         state.tasks.forEach(t => {
-          if (t.date && t.date < todayIso && !t.done && t.cat !== 'trabalho') {
+          if (t.date && t.date < todayIso && !t.done && !isWorkTask(t)) {
             t.date = todayIso;
             t.start = null;
             count++;
@@ -3429,7 +3874,7 @@
         });
         saveState();
         renderAll();
-        showToast(count ? `${count} tarefa(s) movida(s) para hoje` : 'Nenhuma pendência atrasada');
+        showToast(count ? `${count} pendência(s) movida(s) para hoje` : 'Nenhuma pendência atrasada');
       }
 
       /* Navegação de Views & Mobile */
@@ -3441,7 +3886,6 @@
         if (v === 'calendar') document.getElementById('viewCalendar').classList.add('active');
         if (v === 'projects') document.getElementById('viewProjects').classList.add('active');
 
-        // Mobile reset
         document.getElementById('leftPane').classList.remove('mob-active');
         document.getElementById('rightPane').classList.remove('mob-active');
         document.getElementById('centerPane').classList.remove('mob-hidden');
@@ -3450,7 +3894,7 @@
         if (v === 'calendar') {
           requestAnimationFrame(() => {
             const sc = document.getElementById('calScroll');
-            if (sc && sc.scrollTop === 0) sc.scrollTop = 1.5 * HOUR_PX;
+            if (sc && sc.scrollTop === 0) sc.scrollTop = 1.5 * getHourPx();
           });
         }
       }
@@ -3458,9 +3902,7 @@
       /* ========================================
          EVENT LISTENERS
          ======================================== */
-      document.querySelectorAll('.tb-center .seg-btn').forEach(b => {
-        b.addEventListener('click', () => setView(b.dataset.view));
-      });
+      document.querySelectorAll('.tb-center .seg-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 
       document.querySelectorAll('.mob-tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -3472,7 +3914,6 @@
           left.classList.remove('mob-active');
           right.classList.remove('mob-active');
           center.classList.remove('mob-hidden');
-
           if (m === 'dump') {
             left.classList.add('mob-active');
             center.classList.add('mob-hidden');
@@ -3481,27 +3922,15 @@
             center.classList.add('mob-hidden');
             requestAnimationFrame(() => {
               const sc = document.getElementById('tbScroll');
-              if (sc && sc.scrollTop === 0) sc.scrollTop = 1.5 * HOUR_PX;
+              if (sc && sc.scrollTop === 0) sc.scrollTop = 1.5 * getHourPx();
             });
-          } else {
-            setView(m);
-          }
+          } else { setView(m); }
         });
       });
 
-      // Toggle painéis laterais
-      document.getElementById('btnToggleLeft').addEventListener('click', () => {
-        state.settings.leftOpen = !state.settings.leftOpen;
-        saveState(false);
-        renderAll();
-      });
-      document.getElementById('btnToggleRight').addEventListener('click', () => {
-        state.settings.rightOpen = !state.settings.rightOpen;
-        saveState(false);
-        renderAll();
-      });
+      document.getElementById('btnToggleLeft').addEventListener('click', () => { state.settings.leftOpen = !state.settings.leftOpen; saveState(false); renderAll(); });
+      document.getElementById('btnToggleRight').addEventListener('click', () => { state.settings.rightOpen = !state.settings.rightOpen; saveState(false); renderAll(); });
 
-      // Navegação semana
       document.getElementById('btnPrevWeek').addEventListener('click', () => {
         anchorDate = addDays(anchorDate, -7);
         calMonthDate = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1);
@@ -3519,21 +3948,10 @@
         renderAll();
       });
 
-      // Navegação Timebox direita (< Hoje >)
-      document.getElementById('btnTbPrev').addEventListener('click', () => {
-        focusDayIso = toISO(addDays(fromISO(focusDayIso), -1));
-        renderAll();
-      });
-      document.getElementById('btnTbNext').addEventListener('click', () => {
-        focusDayIso = toISO(addDays(fromISO(focusDayIso), 1));
-        renderAll();
-      });
-      document.getElementById('btnTbToday').addEventListener('click', () => {
-        focusDayIso = todayIso;
-        renderAll();
-      });
+      document.getElementById('btnTbPrev').addEventListener('click', () => { focusDayIso = toISO(addDays(fromISO(focusDayIso), -1)); renderAll(); });
+      document.getElementById('btnTbNext').addEventListener('click', () => { focusDayIso = toISO(addDays(fromISO(focusDayIso), 1)); renderAll(); });
+      document.getElementById('btnTbToday').addEventListener('click', () => { focusDayIso = todayIso; renderAll(); });
 
-      // Mini calendário mês
       document.getElementById('btnPrevMonth').addEventListener('click', () => {
         calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() - 1, 1);
         renderMiniCalendar(getVisibleWeekDates());
@@ -3543,83 +3961,57 @@
         renderMiniCalendar(getVisibleWeekDates());
       });
 
-      // Brain Dump Form & Filtros
+      // Brain Dump Form
       document.getElementById('dumpForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const inp = document.getElementById('dumpInput');
         if (!inp.value.trim()) return;
         const projId = document.getElementById('dumpProj').value || null;
-        const proj = getProjectById(projId);
+        const proj = getProject(projId);
+        const catId = proj ? proj.cat : document.getElementById('dumpCat').value;
+        const minOrd = state.tasks.filter(t => !t.date).reduce((m, x) => Math.min(m, x.order || 0), 0);
         state.tasks.unshift({
-          id: uid(),
-          title: inp.value.trim(),
-          cat: proj ? proj.cat : document.getElementById('dumpCat').value,
+          id: uid(), title: inp.value.trim(), cat: catId,
           dur: Number(document.getElementById('dumpDur').value),
-          date: null,
-          start: null,
-          done: false,
-          essential: document.getElementById('dumpCat').value === 'essencial',
-          projectId: projId,
-          subtasks: [],
-          notes: ''
+          date: null, start: null, done: false,
+          essential: !!getCategory(catId).isEssentialDefault,
+          projectId: projId, subtasks: [], notes: '', order: minOrd - 10
         });
         inp.value = '';
         saveState();
         renderAll();
       });
 
-      document.querySelectorAll('#catFilters .f-chip').forEach(ch => {
-        ch.addEventListener('click', () => {
-          dumpFilter = ch.dataset.cat;
-          document.querySelectorAll('#catFilters .f-chip').forEach(x => x.classList.toggle('active', x === ch));
-          renderBrainDump();
-        });
-      });
-
-      document.getElementById('btnCancelAssign').addEventListener('click', () => {
-        selectedTaskId = null;
-        renderAssignBar();
-      });
-
       // Sub-abas Projetos / Terapia
       document.querySelectorAll('#viewProjects [data-sub]').forEach(b => {
-        b.addEventListener('click', () => {
-          projectsSub = b.dataset.sub;
-          renderProjectsView();
+        b.addEventListener('click', () => { projectsSub = b.dataset.sub; renderProjectsView(); });
+      });
+
+      // Settings Modal
+      document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsModal('categories'));
+      document.querySelectorAll('[data-open-cfg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          moreDrop.classList.remove('open');
+          openSettingsModal(btn.dataset.openCfg);
         });
       });
+      document.querySelectorAll('#settingsTabs .mtab-btn').forEach(b => {
+        b.addEventListener('click', () => { settingsTab = b.dataset.cfgtab; renderSettingsModal(); });
+      });
+      document.getElementById('closeSettingsModal').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('open'));
+      document.getElementById('btnCloseSettingsDone').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('open'));
 
       // Dropdown ⋯
       const moreDrop = document.getElementById('moreDropdown');
-      document.getElementById('btnMore').addEventListener('click', (e) => {
-        e.stopPropagation();
-        moreDrop.classList.toggle('open');
-      });
+      document.getElementById('btnMore').addEventListener('click', (e) => { e.stopPropagation(); moreDrop.classList.toggle('open'); });
       document.addEventListener('click', () => moreDrop.classList.remove('open'));
       moreDrop.addEventListener('click', (e) => e.stopPropagation());
 
       document.getElementById('btnApplyBase').addEventListener('click', applyBaseWeek);
       document.getElementById('menuApplyBase').addEventListener('click', () => { moreDrop.classList.remove('open'); applyBaseWeek(); });
-
-      document.getElementById('menuMinimal').addEventListener('click', () => {
-        state.settings.minimalMode = !state.settings.minimalMode;
-        saveState();
-        renderAll();
-      });
-      document.getElementById('menuRollover').addEventListener('click', () => {
-        moreDrop.classList.remove('open');
-        rolloverPending();
-      });
-      document.getElementById('menuWeekStart').addEventListener('click', () => {
-        state.settings.weekStartsOnMonday = !state.settings.weekStartsOnMonday;
-        saveState();
-        renderAll();
-      });
-      document.getElementById('menuBands').addEventListener('click', () => {
-        state.settings.showBands = !state.settings.showBands;
-        saveState();
-        renderAll();
-      });
+      document.getElementById('menuSaveAsBase').addEventListener('click', () => { moreDrop.classList.remove('open'); saveCurrentWeekAsBase(); });
+      document.getElementById('menuMinimal').addEventListener('click', () => { state.settings.minimalMode = !state.settings.minimalMode; saveState(); renderAll(); });
+      document.getElementById('menuRollover').addEventListener('click', () => { moreDrop.classList.remove('open'); rolloverPending(); });
       document.getElementById('menuClearWeek').addEventListener('click', () => {
         moreDrop.classList.remove('open');
         if (!confirm('Limpar todas as tarefas desta semana?')) return;
@@ -3630,7 +4022,7 @@
         showToast('Semana limpa');
       });
 
-      // Modal Dia Presencial
+      // Dia Presencial
       document.getElementById('menuPresencial').addEventListener('click', () => {
         moreDrop.classList.remove('open');
         const sel = document.getElementById('officeDaySelect');
@@ -3672,12 +4064,13 @@
         if (!title) return showToast('Informe um título');
         const dateVal = document.getElementById('mDay').value || null;
         const startVal = document.getElementById('mStart').value;
+        const startNum = dateVal && startVal !== '' ? Number(startVal) : null;
         const payload = {
           title,
           cat: document.getElementById('mCat').value,
           projectId: document.getElementById('mProj').value || null,
           date: dateVal,
-          start: dateVal && startVal !== '' ? Number(startVal) : null,
+          start: startNum,
           dur: Number(document.getElementById('mDur').value),
           essential: document.getElementById('mEssential').checked,
           subtasks: tempSubtasks,
@@ -3687,7 +4080,7 @@
           const t = state.tasks.find(x => x.id === editingTaskId);
           if (t) Object.assign(t, payload);
         } else {
-          state.tasks.push({ id: uid(), done: false, fixed: false, ...payload });
+          state.tasks.push({ id: uid(), done: false, fixed: false, order: startNum !== null ? startNum : Date.now(), ...payload });
         }
         saveState();
         closeTaskModal();
@@ -3712,26 +4105,31 @@
         renderAll();
       });
 
-      // Modal Novo Projeto
-      document.getElementById('btnNewProject').addEventListener('click', () => {
-        document.getElementById('pName').value = '';
-        document.getElementById('pTag').value = '';
-        document.getElementById('pNote').value = '';
-        document.getElementById('projModal').classList.add('open');
-        setTimeout(() => document.getElementById('pName').focus(), 40);
-      });
+      // Modal Projeto (Criar / Editar)
+      document.getElementById('btnNewProject').addEventListener('click', () => openProjectModal(null));
       document.getElementById('closeProjModal').addEventListener('click', () => document.getElementById('projModal').classList.remove('open'));
       document.getElementById('cancelProj').addEventListener('click', () => document.getElementById('projModal').classList.remove('open'));
+      document.getElementById('pCat').addEventListener('change', (e) => {
+        if (!editingProjId) {
+          document.getElementById('pColor').value = getCategory(e.target.value).color;
+        }
+      });
       document.getElementById('saveProj').addEventListener('click', () => {
         const name = document.getElementById('pName').value.trim();
-        if (!name) return;
-        state.projects.push({
-          id: uid('proj'),
+        if (!name) return showToast('Informe o nome do projeto');
+        const payload = {
           name,
           cat: document.getElementById('pCat').value,
+          color: document.getElementById('pColor').value,
           tag: document.getElementById('pTag').value.trim(),
           note: document.getElementById('pNote').value.trim()
-        });
+        };
+        if (editingProjId) {
+          const p = getProject(editingProjId);
+          if (p) Object.assign(p, payload);
+        } else {
+          state.projects.push({ id: uid('proj'), ...payload });
+        }
         saveState();
         document.getElementById('projModal').classList.remove('open');
         renderAll();
@@ -3750,13 +4148,8 @@
       document.getElementById('btnSaveSync').addEventListener('click', () => {
         state.settings.syncUrl = document.getElementById('syncUrlInput').value.trim();
         saveState(false);
-        if (state.settings.syncUrl) {
-          pushToCloud();
-          showToast('URL salva e sincronizando');
-        } else {
-          setSyncDot('');
-          showToast('Modo local ativo');
-        }
+        if (state.settings.syncUrl) { pushToCloud(); showToast('URL salva e sincronizando'); }
+        else { setSyncDot(''); showToast('Modo local ativo'); }
       });
       document.getElementById('btnPullSync').addEventListener('click', pullFromCloud);
       document.getElementById('btnExportJson').addEventListener('click', () => {
@@ -3780,24 +4173,20 @@
             renderAll();
             document.getElementById('syncModal').classList.remove('open');
             showToast('Backup importado');
-          } catch {
-            showToast('Arquivo inválido');
-          }
+          } catch { showToast('Arquivo inválido'); }
         };
         r.readAsText(f);
         e.target.value = '';
       });
 
-      // Fechar modais no backdrop
       document.querySelectorAll('.modal-backdrop').forEach(b => {
         b.addEventListener('click', (e) => { if (e.target === b) b.classList.remove('open'); });
       });
 
-      // Inicialização
       renderAll();
       requestAnimationFrame(() => {
         const tb = document.getElementById('tbScroll');
-        if (tb) tb.scrollTop = 1.5 * HOUR_PX;
+        if (tb) tb.scrollTop = 1.5 * getHourPx();
       });
     })();
   </script>
